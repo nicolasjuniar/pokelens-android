@@ -2,9 +2,11 @@ import com.android.build.api.dsl.ApplicationExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.api.tasks.testing.Test
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
+import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
@@ -46,6 +48,10 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         dependencies {
             add("implementation", libs.findLibrary("kotlinx-coroutines-android").get())
             add("testImplementation", libs.findBundle("unit-testing").get())
+        }
+
+        tasks.withType<Test>().configureEach {
+            if (name.contains("UnitTest")) useJUnitPlatform()
         }
     }
 }

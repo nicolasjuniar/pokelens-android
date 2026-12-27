@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.pokelens.android.library)
     alias(libs.plugins.pokelens.android.hilt)
+    alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
 }
 
@@ -13,5 +14,10 @@ dependencies {
 
     api(libs.room.runtime)
     api(libs.room.ktx)
+    implementation(libs.kotlinx.serialization.json)
     ksp(libs.room.compiler)
+
+    testImplementation(libs.room.testing)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
 }

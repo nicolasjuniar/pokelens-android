@@ -64,19 +64,24 @@ This setup is intentional portfolio material: it demonstrates that an Android de
 Status is updated as each feature is completed and verified.
 
 ### Done
-- [x] Agent contract (`AGENTS.md`) + convention plugins + version catalog
+- [x] Agent contract (`AGENTS.md` + `.opencode/skills/pokelens-conventions`) + convention plugins + version catalog
 - [x] Multi-module scaffold, Hilt application, Single Activity shell
 - [x] ktlint / Detekt / Lint / Kover / Kotest setup + GitHub Actions check
+- [x] `:core:common` — `AppResult`, `DataError`, `DispatcherProvider`
+- [x] `:core:model` — `Pokemon`, `PokemonId`, `PokemonType`, `PokemonStat`, `PokemonPage`
+- [x] `:core:domain` — `PokemonRepository`, `GetPokemonPageUseCase`, `SetFavoriteUseCase`
+- [x] `:core:network` — PokeAPI service, DTOs, mappers, OkHttp/Retrofit Hilt module
+- [x] `:core:database` — Room entities, DAOs, type converters, favorites & page meta
+- [x] `:core:data` — repository implementation (Room as SSOT), error mapping, `@Binds`
+- [x] `:core:testing` — `FakePokemonRepository`, `TestDispatcherProvider`, sample fixtures
+- [x] Core unit tests (DTO mapper, Room converters, use cases, error mapping)
 
 ### Next
-- [ ] `:core:network` — PokeAPI service, DTOs, mappers, error mapping
-- [ ] `:core:database` — Room entities, DAOs, mappers
-- [ ] `:core:data` — repository implementations (Room as SSOT)
-- [ ] `:feature:pokemonlist` — list, search/type filter, manual offset load more
-- [ ] `:feature:pokemondetail` — stats, abilities, sprites
-- [ ] Favorites (Room)
+- [ ] Room DAO in-memory test (Robolectric)
+- [ ] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Compose, tests
+- [ ] `:feature:pokemondetail` — stats, abilities, sprites (mirrors list feature)
 - [ ] Navigation 3 `NavHost` wiring in `:app`
-- [ ] Unit tests, ViewModel tests, Compose UI tests, Kover threshold
+- [ ] ViewModel + Compose UI tests, Kover threshold
 - [ ] `docs/architecture.md` (ADR / decision log)
 - [ ] README screenshots & release build
 

@@ -25,7 +25,7 @@ Dependency rule: **inner layers never know about outer layers** (`feature` → `
 ```
 :app                     Single Activity, @HiltAndroidApp, NavHost, DI aggregation
 :core:model              Pure Kotlin domain models & value types (no Android deps)
-:core:common             DataError, Result, DispatcherProvider, shared extensions
+:core:common             DataError, AppResult, DispatcherProvider, shared extensions
 :core:domain             Repository interfaces + UseCases
 :core:network            Retrofit, DTOs, OkHttp, DTO -> Domain mappers
 :core:database           Room DB, Entities, DAOs, Entity <-> Domain mappers
@@ -135,6 +135,8 @@ sealed interface XxxUiEffect {          // one-shot side effects, consumed once
 ---
 
 ## 8. Agent workflow
+
+**On EVERY user request, first call `skill({ id: "pokelens-conventions" })` before reading code or making changes.** This file is auto-loaded into every session; the skill is the entry point that routes every task back to this contract.
 
 1. Read `AGENTS.md` → `docs/architecture.md` (if present) → reference feature module.
 2. State which files will change before editing when the task is non-trivial.

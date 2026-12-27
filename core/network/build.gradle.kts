@@ -6,6 +6,14 @@ plugins {
 
 android {
     namespace = "juniar.nicolas.pokelens.core.network"
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    defaultConfig {
+        buildConfigField("String", "POKEAPI_BASE_URL", "\"https://pokeapi.co/\"")
+    }
 }
 
 dependencies {
