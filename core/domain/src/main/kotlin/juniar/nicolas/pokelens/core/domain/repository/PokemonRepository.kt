@@ -1,5 +1,6 @@
 package juniar.nicolas.pokelens.core.domain.repository
 
+import androidx.paging.PagingData
 import juniar.nicolas.pokelens.core.common.AppResult
 import juniar.nicolas.pokelens.core.model.Pokemon
 import juniar.nicolas.pokelens.core.model.PokemonId
@@ -15,9 +16,11 @@ interface PokemonRepository {
 
     fun observePokemon(id: PokemonId): Flow<Pokemon?>
 
+    fun observePagedPokemon(): Flow<PagingData<Pokemon>>
+
     fun observeFavorites(): Flow<List<Pokemon>>
 
     fun observeFavoriteIds(): Flow<List<PokemonId>>
 
-    suspend fun setFavorite(id: PokemonId, isFavorite: Boolean)
+    suspend fun setFavorite(id: PokemonId, isFavorite: Boolean): AppResult<Unit>
 }

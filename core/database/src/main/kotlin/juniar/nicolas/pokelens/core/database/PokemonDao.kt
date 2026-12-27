@@ -1,5 +1,6 @@
 package juniar.nicolas.pokelens.core.database
 
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
@@ -8,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface PokemonDao {
+    @Query("SELECT * FROM pokemon ORDER BY id ASC")
+    fun pagingSource(): PagingSource<Int, PokemonEntity>
+
     @Query("SELECT * FROM pokemon ORDER BY id ASC")
     fun observeAll(): Flow<List<PokemonEntity>>
 

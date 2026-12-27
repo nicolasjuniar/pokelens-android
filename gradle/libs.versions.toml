@@ -28,8 +28,10 @@ okhttp = "4.12.0"
 serializationJson = "1.7.3"
 coroutines = "1.11.0"
 
-# Persistence
+# Persistence & pagination
 room = "2.8.5"
+paging = "3.5.3"
+coil = "2.7.0"
 
 # Quality & testing
 kotest = "6.2.4"
@@ -56,6 +58,7 @@ androidx-compose-ui = { module = "androidx.compose.ui:ui" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
+androidx-compose-material-icons-core = { module = "androidx.compose.material:material-icons-core" }
 androidx-compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 androidx-compose-ui-test-manifest = { module = "androidx.compose.ui:ui-test-manifest" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
@@ -83,6 +86,10 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
+room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
+paging-runtime = { module = "androidx.paging:paging-runtime-ktx", version.ref = "paging" }
+paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
+coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 
 # Testing
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5-jvm", version.ref = "kotest" }
@@ -99,6 +106,7 @@ compose = [
     "androidx-compose-ui",
     "androidx-compose-ui-tooling-preview",
     "androidx-compose-material3",
+    "androidx-compose-material-icons-core",
     "androidx-lifecycle-runtime-compose",
     "androidx-lifecycle-viewmodel-compose",
 ]
@@ -115,6 +123,10 @@ unit-testing = [
     "kotest-assertions-core",
     "turbine",
     "kotlinx-coroutines-test",
+]
+paging = [
+    "paging-runtime",
+    "paging-compose",
 ]
 
 [plugins]

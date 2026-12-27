@@ -12,15 +12,16 @@ Every line of production code in this repository is produced by an AI coding age
 
 | Piece | Role |
 |---|---|
-| [`AGENTS.md`](AGENTS.md) | Single source of truth for agents: module boundaries, MVI/UDF contract, data flow, DI, testing, workflow |
+| [`AGENTS.md`](AGENTS.md) | Single source of truth: module boundaries, MVI/UDF, SOLID, locked decisions, API pitfalls, workflow |
+| [`.opencode/skills/pokelens-conventions`](.opencode/skills/pokelens-conventions/SKILL.md) | Skill loaded on every request; routes work back to `AGENTS.md` and the reference feature |
 | `gradle/libs.versions.toml` | One place for every dependency & SDK version |
 | `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |
-| `ktlint` + `Detekt` + Android Lint | Automated consistency guard via `./gradlew check` |
-| `Kotest` + `Turbine` + `Kover` | Test & coverage foundation |
+| `ktlint` + `Detekt` + Android Lint | Automated consistency guard via `./gradlew check -q` |
+| `Kotest` + `Turbine` + `Kover` | Test & coverage foundation (gate ≥25% line coverage) |
 | `.github/workflows/check.yml` | CI verification on every push / PR |
 
-**Human role:** define architecture decisions, review diffs, write commits, and push.
-**Agent role:** implement changes strictly within the contract, verify with `./gradlew check`, and report deviations.
+**Human role:** name the feature, define architecture decisions, review diffs, write commits, and push.
+**Agent role:** consult the skill + `AGENTS.md`, decide the UI, implement architecture/logic/tests uniformly, verify with `./gradlew check -q`, and report deviations.
 
 This setup is intentional portfolio material: it demonstrates that an Android developer can direct agents to produce **uniform, maintainable code** instead of patchwork.
 
@@ -28,15 +29,15 @@ This setup is intentional portfolio material: it demonstrates that an Android de
 
 ## Stack
 
-- **Architecture:** Clean Architecture · Multi-module · Repository pattern · MVI + UDF (`UiState` / `UiIntent` / `UiEffect`)
-- **UI:** Jetpack Compose · Material 3 · Single Activity · Navigation 3 · Edge-to-edge
+- **Architecture:** Clean Architecture · Multi-module · Repository pattern · MVI + UDF (`UiState` / `UiIntent` / `UiEffect`) · SOLID
+- **UI:** Jetpack Compose · Material 3 · Single Activity · Bottom Navigation · Navigation 3 · Coil · Edge-to-edge
 - **DI:** Hilt (KSP)
 - **Network:** Retrofit · OkHttp · `kotlinx.serialization`
-- **Persistence:** Room (single source of truth)
+- **Persistence & Pagination:** Room (single source of truth) · Paging 3 + `RemoteMediator`
 - **Async:** Kotlin Coroutines & Flow
 - **Quality:** ktlint · Detekt · Android Lint
-- **Test:** Kotest · Turbine · Kover · Compose UI Test
-- **Toolchain:** JDK 21 · Gradle 8.14.5 · AGP 8.13.2 · Kotlin 2.2.21
+- **Test:** Kotest · Turbine · Kover (gate ≥25% line coverage) · Compose UI Test
+- **Toolchain:** JDK 21 toolchain · Gradle 8.14.5 · AGP 8.13.2 · Kotlin 2.2.21
 - **SDK:** `minSdk 29` (Android 10) · `targetSdk / compileSdk 37`
 
 ---
@@ -76,12 +77,16 @@ Status is updated as each feature is completed and verified.
 - [x] `:core:testing` — `FakePokemonRepository`, `TestDispatcherProvider`, sample fixtures
 - [x] Core unit tests (DTO mapper, Room converters, use cases, error mapping)
 
+- [x] Paging 3 + `RemoteMediator` (PokeAPI → Room SSOT, infinite scroll)
+- [x] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Route, Screen, Kotest tests
+- [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
+- [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
+- [x] Kover aggregation + coverage gate (≥25% line coverage)
+
 ### Next
 - [ ] Room DAO in-memory test (Robolectric)
-- [ ] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Compose, tests
-- [ ] `:feature:pokemondetail` — stats, abilities, sprites (mirrors list feature)
-- [ ] Navigation 3 `NavHost` wiring in `:app`
-- [ ] ViewModel + Compose UI tests, Kover threshold
+- [ ] `:feature:pokemondetail` — stats, abilities, sprites (mirrors reference feature)
+- [ ] Compose UI tests for key screens
 - [ ] `docs/architecture.md` (ADR / decision log)
 - [ ] README screenshots & release build
 

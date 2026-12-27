@@ -1,5 +1,9 @@
 package juniar.nicolas.pokelens.core.data.repository
 
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.map as mapPagingData
 import juniar.nicolas.pokelens.core.common.AppResult
 import juniar.nicolas.pokelens.core.common.DispatcherProvider
 import juniar.nicolas.pokelens.core.database.FavoriteDao
@@ -9,6 +13,8 @@ import juniar.nicolas.pokelens.core.database.model.FavoriteEntity
 import juniar.nicolas.pokelens.core.database.model.PageMetaEntity
 import juniar.nicolas.pokelens.core.database.model.toDomain
 import juniar.nicolas.pokelens.core.database.model.toEntity
+import juniar.nicolas.pokelens.core.data.PokeApiUrl
+import juniar.nicolas.pokelens.core.data.paging.PokemonRemoteMediator
 import juniar.nicolas.pokelens.core.data.safeCall
 import juniar.nicolas.pokelens.core.domain.repository.PokemonRepository
 import juniar.nicolas.pokelens.core.model.Pokemon
@@ -21,7 +27,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -31,6 +36,7 @@ class PokemonRepositoryImpl @Inject constructor(
     private val pokemonDao: PokemonDao,
     private val favoriteDao: FavoriteDao,
     private val pageMetaDao: PageMetaDao,
+    private val remoteMediator: PokemonRemoteMediator,
     private val dispatchers: DispatcherProvider,
 ) : PokemonRepository {
 
@@ -56,7 +62,7 @@ class PokemonRepositoryImpl @Inject constructor(
         }
 
         pokemonDao.upsertAll(entities)
-        val nextOffset = page.next?.let(::parseOffset)
+        val nextOffset = page.next?.let(PokeApiUrl::parseOffset)
         pageMetaDao.upsert(PageMetaEntity(PAGE_META_KEY, page.count, nextOffset))
 
         PokemonPage(
@@ -74,6 +80,19 @@ class PokemonRepositoryImpl @Inject constructor(
             entity.toDomain()
         }
 
+    @OptIn(androidx.paging.ExperimentalPagingApi::class)
+    override fun observePagedPokemon(): Flow<PagingData<Pokemon>> =
+        Pager(
+            config = PagingConfig(
+                pageSize = DEFAULT_PAGE_SIZE,
+                enablePlaceholders = false,
+            ),
+            remoteMediator = remoteMediator,
+            pagingSourceFactory = { pokemonDao.pagingSource() },
+        ).flow.map { pagingData ->
+            pagingData.mapPagingData { entity -> entity.toDomain() }
+        }
+
     override fun observePokemon(): Flow<List<Pokemon>> =
         pokemonDao.observeAll().map { entities -> entities.map { it.toDomain() } }
 
@@ -86,20 +105,19 @@ class PokemonRepositoryImpl @Inject constructor(
     override fun observeFavoriteIds(): Flow<List<PokemonId>> =
         favoriteDao.observeFavoriteIds().map { ids -> ids.map(::PokemonId) }
 
-    override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean) =
-        withContext(dispatchers.io) {
+    override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean): AppResult<Unit> =
+        safeCall(dispatchers.io) {
             if (isFavorite) {
-                favoriteDao.upsert(FavoriteEntity(id = id.value, addedAt = System.currentTimeMillis()))
+                favoriteDao.upsert(
+                    FavoriteEntity(id = id.value, addedAt = System.currentTimeMillis()),
+                )
             } else {
                 favoriteDao.delete(id.value)
             }
         }
 
-    private fun parseOffset(url: String): Int? =
-        OFFSET_REGEX.find(url)?.groupValues?.get(1)?.toIntOrNull()
-
     companion object {
         private const val PAGE_META_KEY = "pokemon_page"
-        private val OFFSET_REGEX = Regex("[?&]offset=(\\d+)")
+        private const val DEFAULT_PAGE_SIZE = 20
     }
 }

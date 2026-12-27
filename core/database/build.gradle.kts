@@ -14,6 +14,8 @@ dependencies {
 
     api(libs.room.runtime)
     api(libs.room.ktx)
+    api(libs.room.paging)
+    api(libs.paging.runtime)
     implementation(libs.kotlinx.serialization.json)
     ksp(libs.room.compiler)
 

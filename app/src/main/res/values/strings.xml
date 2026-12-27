@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">PokeLens</string>
+    <string name="nav_pokemon_list">Pokemon</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="detail_placeholder_title">Pokemon #%1$d</string>
+    <string name="detail_placeholder_back">Back</string>
+    <string name="detail_placeholder_body">Detail screen will be implemented next.</string>
+    <string name="unknown_destination">Unknown destination</string>
 </resources>

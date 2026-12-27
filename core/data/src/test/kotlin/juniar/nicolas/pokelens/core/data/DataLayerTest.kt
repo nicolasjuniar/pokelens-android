@@ -35,7 +35,7 @@ class DataLayerTest : StringSpec({
         val repository = FakePokemonRepository()
         val useCase = SetFavoriteUseCase(repository)
 
-        useCase(PokemonId(25), true)
+        useCase(PokemonId(25), true).shouldBeInstanceOf<AppResult.Success<*>>()
 
         repository.observeFavoriteIds().first() shouldBe listOf(PokemonId(25))
     }

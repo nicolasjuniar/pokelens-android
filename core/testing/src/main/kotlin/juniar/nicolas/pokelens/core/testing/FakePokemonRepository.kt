@@ -1,5 +1,6 @@
 package juniar.nicolas.pokelens.core.testing
 
+import androidx.paging.PagingData
 import juniar.nicolas.pokelens.core.common.AppResult
 import juniar.nicolas.pokelens.core.common.DataError
 import juniar.nicolas.pokelens.core.domain.repository.PokemonRepository
@@ -9,14 +10,15 @@ import juniar.nicolas.pokelens.core.model.PokemonPage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-class FakePokemonRepository(
+open class FakePokemonRepository(
     initialPokemon: List<Pokemon> = listOf(sampleBulbasaur, samplePikachu),
     private val totalCount: Int = initialPokemon.size,
 ) : PokemonRepository {
 
-    var error: DataError? = null
+    open var error: DataError? = null
     var loadPageCalls: Int = 0
         private set
 
@@ -44,6 +46,9 @@ class FakePokemonRepository(
             ?: AppResult.Failure(DataError.Http(404))
     }
 
+    override fun observePagedPokemon(): Flow<PagingData<Pokemon>> =
+        flowOf(PagingData.from(pokemon.value.values.toList()))
+
     override fun observePokemon(): Flow<List<Pokemon>> =
         pokemon.asStateFlow().map { it.values.toList() }
 
@@ -57,12 +62,13 @@ class FakePokemonRepository(
 
     override fun observeFavoriteIds(): Flow<List<PokemonId>> = favorites.asStateFlow()
 
-    override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean) {
+    open override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean): AppResult<Unit> {
         favorites.value = if (isFavorite) {
             (favorites.value - id) + id
         } else {
             favorites.value - id
         }
+        return AppResult.Success(Unit)
     }
 
     fun addPokemon(item: Pokemon) {
