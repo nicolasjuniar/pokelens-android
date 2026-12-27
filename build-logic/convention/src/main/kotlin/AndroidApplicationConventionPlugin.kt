@@ -1,0 +1,49 @@
+import com.android.build.api.dsl.ApplicationExtension
+import org.gradle.api.JavaVersion
+import org.gradle.api.Plugin
+import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.dependencies
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+
+class AndroidApplicationConventionPlugin : Plugin<Project> {
+    override fun apply(target: Project) = with(target) {
+        pluginManager.apply("com.android.application")
+        pluginManager.apply("org.jetbrains.kotlin.android")
+        pluginManager.apply("org.jetbrains.kotlin.plugin.compose")
+
+        val jvmTargetVersion = version("jvmTarget")
+
+        extensions.configure<ApplicationExtension> {
+            compileSdk = version("compileSdk").toInt()
+
+            defaultConfig {
+                minSdk = version("minSdk").toInt()
+                targetSdk = version("targetSdk").toInt()
+                versionCode = 1
+                versionName = "0.1.0"
+            }
+
+            compileOptions {
+                sourceCompatibility = JavaVersion.toVersion(jvmTargetVersion)
+                targetCompatibility = JavaVersion.toVersion(jvmTargetVersion)
+            }
+
+            testOptions {
+                unitTests.isIncludeAndroidResources = true
+            }
+        }
+
+        extensions.configure<KotlinAndroidProjectExtension> {
+            compilerOptions {
+                jvmTarget.set(JvmTarget.fromTarget(jvmTargetVersion))
+            }
+        }
+
+        dependencies {
+            add("implementation", libs.findLibrary("kotlinx-coroutines-android").get())
+            add("testImplementation", libs.findBundle("unit-testing").get())
+        }
+    }
+}

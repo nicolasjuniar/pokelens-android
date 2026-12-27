@@ -112,7 +112,8 @@ sealed interface XxxUiEffect {          // one-shot side effects, consumed once
 
 - **All versions** (AGP, Kotlin, Compose, Hilt, Retrofit, Room, Kotest, Kover, ktlint, Detekt) in `gradle/libs.versions.toml`. Zero inline version strings in module scripts.
 - **Convention plugins** in `build-logic/convention/`: `pokelens.android.application`, `pokelens.android.library`, `pokelens.android.compose`, `pokelens.android.test`, `pokelens.android.feature`.
-- Java toolchain **21**; `compileSdk` & `targetSdk` = highest installed (currently **37**); `minSdk` fixed in catalog (confirm before scaffold).
+- Java toolchain **21**; Gradle **8.14.5**, AGP **8.13.2**, Kotlin **2.2.21**.
+- `applicationId` / `namespace` root: `juniar.nicolas.pokelens`; `minSdk` **29** (Android 10); `compileSdk` & `targetSdk` **37**.
 - Formatting & static analysis: **ktlint** + **Detekt** + Android **Lint**, wired to `./gradlew check`.
 - Gradle wrapper (`gradlew`) is committed; no global Gradle install required.
 
@@ -143,14 +144,17 @@ sealed interface XxxUiEffect {          // one-shot side effects, consumed once
 
 ---
 
-## 9. Decisions still open (confirm before scaffolding)
+## 9. Locked decisions
 
-These are **not locked yet**; defaults shown are the recommendation, not final approval:
+| Topic | Decision |
+|---|---|
+| Application ID | `juniar.nicolas.pokelens` |
+| minSdk / targetSdk / compileSdk | `29` (Android 10) / `37` / `37` |
+| Navigation | **Navigation 3** (typed `@Serializable` routes), single `NavHost` in `:app` |
+| Pagination | **Manual offset + load more in `UiState`**, network → Room upsert (Paging 3 can be introduced later if needed) |
+| Hilt + multi-module nav | Hilt wiring kept in `:app`; `:core:network`, `:core:database`, `:core:data`, `:feature:*` only declare bindings/modules |
+| Serialization | `kotlinx.serialization` via Retrofit converter |
+| Git policy | Owner reviews and creates commits; **never push** from an agent |
 
-| Topic | Default recommendation | Alternative |
-|---|---|---|
-| Navigation | **Navigation 3** (typed scenes/entries) | Navigation 2 (`navigation-compose`) |
-| Pagination | **Manual offset + load more in `UiState`**, Room upsert (simplest for v1) | Paging 3 + `RemoteMediator` |
-| Hilt + multi-module nav | Keep Hilt wiring in `:app` | Navigation 3 `modular-hilt` aggregation |
-
-Once confirmed, update this table into a locked decision and delete the "open" section.
+### Current state
+Scaffold only: no feature logic implemented yet. `:feature:pokemonlist` will be the first feature and the reference implementation for all later features. Update `README.md → Progress` whenever a feature is completed.

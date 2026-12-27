@@ -1,0 +1,107 @@
+# PokeLens
+
+A **full-agentic, portfolio-only Android app** that explores Pokémon data from [PokeAPI](https://pokeapi.co/).
+
+> Fan-made project for learning and portfolio purposes. Not affiliated with, endorsed by, or connected to Nintendo, Game Freak, or The Pokémon Company.
+
+---
+
+## What "full agentic" means here
+
+Every line of production code in this repository is produced by an AI coding agent following a **written, enforceable contract** — not ad-hoc prompting.
+
+| Piece | Role |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Single source of truth for agents: module boundaries, MVI/UDF contract, data flow, DI, testing, workflow |
+| `gradle/libs.versions.toml` | One place for every dependency & SDK version |
+| `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |
+| `ktlint` + `Detekt` + Android Lint | Automated consistency guard via `./gradlew check` |
+| `Kotest` + `Turbine` + `Kover` | Test & coverage foundation |
+| `.github/workflows/check.yml` | CI verification on every push / PR |
+
+**Human role:** define architecture decisions, review diffs, write commits, and push.
+**Agent role:** implement changes strictly within the contract, verify with `./gradlew check`, and report deviations.
+
+This setup is intentional portfolio material: it demonstrates that an Android developer can direct agents to produce **uniform, maintainable code** instead of patchwork.
+
+---
+
+## Stack
+
+- **Architecture:** Clean Architecture · Multi-module · Repository pattern · MVI + UDF (`UiState` / `UiIntent` / `UiEffect`)
+- **UI:** Jetpack Compose · Material 3 · Single Activity · Navigation 3 · Edge-to-edge
+- **DI:** Hilt (KSP)
+- **Network:** Retrofit · OkHttp · `kotlinx.serialization`
+- **Persistence:** Room (single source of truth)
+- **Async:** Kotlin Coroutines & Flow
+- **Quality:** ktlint · Detekt · Android Lint
+- **Test:** Kotest · Turbine · Kover · Compose UI Test
+- **Toolchain:** JDK 21 · Gradle 8.14.5 · AGP 8.13.2 · Kotlin 2.2.21
+- **SDK:** `minSdk 29` (Android 10) · `targetSdk / compileSdk 37`
+
+---
+
+## Modules
+
+```
+:app                     Single Activity, @HiltAndroidApp, NavHost, DI aggregation
+:core:model              Pure domain models
+:core:common             DataError, Result, DispatcherProvider, shared utils
+:core:domain             Repository interfaces + UseCases
+:core:network            Retrofit, DTOs, mappers
+:core:database           Room DB, Entities, DAOs, mappers
+:core:data               Repository implementations, @Binds
+:core:testing            Shared fakes, fixtures, test helpers
+:feature:pokemonlist     Reference feature (list + filter + load more)
+:feature:pokemondetail   Detail screen
+:build-logic             Gradle convention plugins
+```
+
+---
+
+## Progress
+
+Status is updated as each feature is completed and verified.
+
+### Done
+- [x] Agent contract (`AGENTS.md`) + convention plugins + version catalog
+- [x] Multi-module scaffold, Hilt application, Single Activity shell
+- [x] ktlint / Detekt / Lint / Kover / Kotest setup + GitHub Actions check
+
+### Next
+- [ ] `:core:network` — PokeAPI service, DTOs, mappers, error mapping
+- [ ] `:core:database` — Room entities, DAOs, mappers
+- [ ] `:core:data` — repository implementations (Room as SSOT)
+- [ ] `:feature:pokemonlist` — list, search/type filter, manual offset load more
+- [ ] `:feature:pokemondetail` — stats, abilities, sprites
+- [ ] Favorites (Room)
+- [ ] Navigation 3 `NavHost` wiring in `:app`
+- [ ] Unit tests, ViewModel tests, Compose UI tests, Kover threshold
+- [ ] `docs/architecture.md` (ADR / decision log)
+- [ ] README screenshots & release build
+
+---
+
+## Build & verify
+
+```bash
+./gradlew check                 # ktlint + Detekt + Lint + unit tests
+./gradlew koverXmlReport        # coverage XML
+./gradlew :app:assembleDebug    # debug APK
+```
+
+Or open this folder in **Android Studio** → Sync → Run `app`.
+
+---
+
+## Git policy
+
+- **Commits are created by the project owner** after reviewing the agent's diff, using conventional commit messages.
+- **Push stays with the owner.** Agents never push.
+- This keeps the commit history a readable, intentional portfolio narrative.
+
+---
+
+## Credits
+
+Data provided by [PokeAPI](https://pokeapi.co/) (open-source, CC0-licensed Pokémon data).
