@@ -127,9 +127,10 @@ sealed interface XxxUiEffect {
   - Room DAO/DB with in-memory database (Robolectric deps ready)
   - At least one Compose UI test per key screen
 - **Kover** root merges all modules (`kover(project(":..."))`). `tasks.named("check")` explicitly depends on `:koverVerify`, `:koverHtmlReport`, `:koverXmlReport` (root has no AGP plugin).
-- **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`): all generated code (`*Dagger*`, `*Hilt*`, `*_Factory`, `*_Impl`, `*_MembersInjector`, `*.ComposableSingletons*`) and all non-unit-testable Android/Compose/DI glue (`*Activity`, `*Application`, `*App`, `*Route`, `*Screen`, `*Row`, `*.di.*`, `*Module`, `DataErrorUi*`).
-- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 29.7%). Raise gradually as tests are added.
-- **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user.
+- **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`, rationale in §11): generated (`*Dagger*`, `*Hilt*`, `*.hilt.*`, `*.dagger.*`, `*hilt_aggregated_deps*`, `*_Factory`, `*_Impl*`, `*_MembersInjector`, `*.ComposableSingletons*`, `*DefaultImpls`), Android/Compose/DI glue (`*Activity`, `*Application`, `*AppKt*`, `*RouteKt*`, `*ScreenKt*`, `*RowKt*`, `*.di.*`, `*Module`, `*DataErrorUi*`), pure data holders (`*Dto*`, `*Entity*`, `*PokemonSummary`, `juniar.nicolas.pokelens.core.domain.repository.PokemonRepository`, `*DataError$*`), and 1-line PagingData bridging lambdas (`*observePagedPokemon$2$1`, `*pokemonPagingData$1$1`).
+- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 91.2% — 291/319 lines, 0% classes = 0). Raise gradually as tests are added.
+- **Mandatory unit tests:** every non-excluded class touched must have tests following `.opencode/skills/pokelens-conventions/references/unit-test-recipes.md` (mappers, UseCases, ViewModel intents/effects, repository error mapping).
+- **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user. If `excludedFromUnitTestCoverage` changed, force fresh reports with `./gradlew :koverHtmlReport :koverXmlReport --rerun-tasks -q` (Kover can leave HTML `UP-TO-DATE` with stale numbers).
 - **CI (GitHub Actions):** `./gradlew check` + upload `build/reports/kover/html/` as artifact.
 
 ---
@@ -149,6 +150,8 @@ sealed interface XxxUiEffect {
 
 **Consistency target:** one feature ≈ 1 template read → ~5 files → 1× `./gradlew check -q` → short report.
 If a feature exceeds 3 build cycles, update `references/feature-template.md` or §11 — do not add more prose to this file.
+
+**Self-maintenance:** after every feature (or any repeated mistake/lookup), invoke the `pokelens-maintainer` subagent to capture new patterns into this file, the skill, and `references/`. Never wait for the user to remind you.
 
 ---
 
@@ -179,7 +182,7 @@ If a feature exceeds 3 build cycles, update `references/feature-template.md` or 
 | **O**pen/Closed | Add new screens/features by adding modules implementing existing interfaces (`NavKey`, `PokemonRepository`), not by modifying core classes |
 | **L**iskov Substitution | `FakePokemonRepository` and `PokemonRepositoryImpl` are interchangeable behind `PokemonRepository`; any consumer works with both |
 | **I**nterface Segregation | Lean interfaces (`PokemonRepository`, `DispatcherProvider`, `XxxUiIntent`); `PokemonRow` takes two narrow callbacks instead of a feature-specific intent type |
-| **D**ependency Inversion | High-level ViewModels/UseCases depend on `:core:domain` interfaces injected via Hilt constructors; no concrete network/DB types in features |
+| **D**ependency Inversion | High-level ViewModels/UseCases depend on `:core:domain` interfaces injected via Hilt constructors; no concrete network/DB types in features. Framework-boundary side effects (e.g. Room `withTransaction`) are wrapped in small `fun interface` ports (`TransactionRunner` in `:core:common`, Hilt-provided in `:core:database`) so they can be faked in pure JVM unit tests without Robolectric |
 
 ---
 
@@ -194,3 +197,13 @@ If a feature exceeds 3 build cycles, update `references/feature-template.md` or 
 - `kotlinx.serialization` reified `encodeToString` / `decodeFromString` require `import kotlinx.serialization.encodeToString` / `decodeFromString`.
 - `AppResult` is an interface → helper functions cannot be `inline`.
 - AGP 9 + KSP 2.2.21 + Hilt 2.58 are incompatible → stay on AGP 8.13.2 / Gradle 8.14.5 / Kotlin 2.2.21 / Hilt 2.58.
+
+### Kover exclusion & 0% audit (recurring pitfall)
+- Kotlin JVM file facades end in `Kt`: exclude `*AppKt*`, `*RouteKt*`, `*ScreenKt*`, `*RowKt*`, `*DataErrorUi*`, not just `*App` / `*Route`.
+- Generated Room/Hilt nested classes need wildcard suffixes: `*_Impl*` (not `*_Impl`), `*.hilt.*`, `*.dagger.*`, `*hilt_aggregated_deps*` (case-sensitive!), `*_HiltComponents*`.
+- Pure data holders have no unit-testable logic: `*Dto`, `*Dto$*`, `*Entity`, `*Entity$*`, `*PokemonSummary`, `*DataError$*`, `*UiEffect$*`, `*DefaultImpls`.
+- 1-line PagingData bridging lambdas (`*observePagedPokemon$2$1`, `*pokemonPagingData$1$1`) are compiler-generated glue; exclude exact suffixes, never the enclosing repository/UseCase.
+- **Never exclude real logic** (`*RepositoryImpl`, `*RemoteMediator`, `*UseCase`, `*ViewModel`, mappers) to inflate coverage — add unit tests instead.
+- After every filter change, force fresh reports: `./gradlew :koverHtmlReport :koverXmlReport --rerun-tasks -q` (Kover leaves HTML `UP-TO-DATE` otherwise), then audit 0% classes:
+  `python3 -c "import xml.etree.ElementTree as ET; [print(c.get('name')) for p in ET.parse('build/reports/kover/report.xml').getroot().findall('package') for c in p.findall('class') if any(x.get('type')=='LINE' and x.get('covered')=='0' for x in c.findall('counter'))]"`.
+  Classify each 0% hit as *generated/glue → add exclusion* or *real logic → add unit test*.

@@ -18,6 +18,7 @@ Every line of production code in this repository is produced by an AI coding age
 | `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |
 | `ktlint` + `Detekt` + Android Lint | Automated consistency guard via `./gradlew check -q` |
 | `Kotest` + `Turbine` + `Kover` | Test & coverage foundation (gate ≥25% line coverage) |
+| `.opencode/agents/pokelens-maintainer.md` | Self-maintenance subagent (symlinked to `~/.config/opencode/agents/`); auto-invoked after each feature to sharpen `AGENTS.md`, the skill, and `references/` |
 | `.github/workflows/check.yml` | CI verification on every push / PR |
 
 **Human role:** name the feature, define architecture decisions, review diffs, write commits, and push.
@@ -75,13 +76,13 @@ Status is updated as each feature is completed and verified.
 - [x] `:core:database` — Room entities, DAOs, type converters, favorites & page meta
 - [x] `:core:data` — repository implementation (Room as SSOT), error mapping, `@Binds`
 - [x] `:core:testing` — `FakePokemonRepository`, `TestDispatcherProvider`, sample fixtures
-- [x] Core unit tests (DTO mapper, Room converters, use cases, error mapping)
+- [x] Core unit tests (Kotest: mapper, converters, use cases, `safeCall`, `PokeApiUrl`, `PokemonRepositoryImpl`, `PokemonRemoteMediator` with hand-written fakes; 91.2% Kover — 291/319 lines, 0% classes = 0)
 
 - [x] Paging 3 + `RemoteMediator` (PokeAPI → Room SSOT, infinite scroll)
 - [x] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Route, Screen, Kotest tests
 - [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
-- [x] Kover aggregation + coverage gate (≥25% line coverage)
+- [x] Kover aggregation + coverage gate (≥25%; measured 91.2%)
 
 ### Next
 - [ ] Room DAO in-memory test (Robolectric)

@@ -11,6 +11,7 @@ android {
 
 dependencies {
     implementation(projects.core.model)
+    implementation(projects.core.common)
 
     api(libs.room.runtime)
     api(libs.room.ktx)

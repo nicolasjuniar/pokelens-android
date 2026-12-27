@@ -4,11 +4,10 @@ import androidx.paging.ExperimentalPagingApi
 import androidx.paging.LoadType
 import androidx.paging.PagingState
 import androidx.paging.RemoteMediator
-import androidx.room.withTransaction
 import juniar.nicolas.pokelens.core.common.DispatcherProvider
+import juniar.nicolas.pokelens.core.common.TransactionRunner
 import juniar.nicolas.pokelens.core.data.PokeApiUrl
 import juniar.nicolas.pokelens.core.database.PageMetaDao
-import juniar.nicolas.pokelens.core.database.PokeLensDatabase
 import juniar.nicolas.pokelens.core.database.PokemonDao
 import juniar.nicolas.pokelens.core.database.model.PageMetaEntity
 import juniar.nicolas.pokelens.core.database.model.PokemonEntity
@@ -26,7 +25,7 @@ import javax.inject.Inject
 @OptIn(ExperimentalPagingApi::class)
 class PokemonRemoteMediator @Inject constructor(
     private val api: PokeApiService,
-    private val database: PokeLensDatabase,
+    private val transactionRunner: TransactionRunner,
     private val pokemonDao: PokemonDao,
     private val pageMetaDao: PageMetaDao,
     private val dispatchers: DispatcherProvider,
@@ -65,7 +64,7 @@ class PokemonRemoteMediator @Inject constructor(
 
             val nextOffset = page.next?.let(PokeApiUrl::parseOffset)
 
-            database.withTransaction {
+            transactionRunner {
                 pokemonDao.upsertAll(entities)
                 pageMetaDao.upsert(PageMetaEntity(PAGE_META_KEY, page.count, nextOffset))
             }
