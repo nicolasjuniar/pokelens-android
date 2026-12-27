@@ -1,7 +1,8 @@
 import com.android.build.api.dsl.ApplicationExtension
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -15,6 +16,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         val jvmTargetVersion = version("jvmTarget")
 
+        extensions.configure<JavaPluginExtension> {
+            toolchain {
+                languageVersion.set(JavaLanguageVersion.of(jvmTargetVersion.toInt()))
+            }
+        }
+
         extensions.configure<ApplicationExtension> {
             compileSdk = version("compileSdk").toInt()
 
@@ -23,11 +30,6 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 targetSdk = version("targetSdk").toInt()
                 versionCode = 1
                 versionName = "0.1.0"
-            }
-
-            compileOptions {
-                sourceCompatibility = JavaVersion.toVersion(jvmTargetVersion)
-                targetCompatibility = JavaVersion.toVersion(jvmTargetVersion)
             }
 
             testOptions {

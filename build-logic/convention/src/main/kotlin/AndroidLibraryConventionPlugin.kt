@@ -1,7 +1,8 @@
 import com.android.build.api.dsl.LibraryExtension
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.plugins.JavaPluginExtension
+import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -14,16 +15,17 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
 
         val jvmTargetVersion = version("jvmTarget")
 
+        extensions.configure<JavaPluginExtension> {
+            toolchain {
+                languageVersion.set(JavaLanguageVersion.of(jvmTargetVersion.toInt()))
+            }
+        }
+
         extensions.configure<LibraryExtension> {
             compileSdk = version("compileSdk").toInt()
 
             defaultConfig {
                 minSdk = version("minSdk").toInt()
-            }
-
-            compileOptions {
-                sourceCompatibility = JavaVersion.toVersion(jvmTargetVersion)
-                targetCompatibility = JavaVersion.toVersion(jvmTargetVersion)
             }
 
             testOptions {
