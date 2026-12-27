@@ -1,4 +1,6 @@
 plugins {
+    base
+
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.android) apply false
@@ -42,21 +44,41 @@ dependencies {
     kover(project(":feature:pokemondetail"))
 }
 
-// Baseline measured after excluding generated Hilt/Room/Compose classes (~27% line coverage).
+// Root has no AGP plugin, so wire merged Kover reports + gate explicitly into `check`.
+tasks.named("check") {
+    dependsOn(":koverVerify", ":koverHtmlReport", ":koverXmlReport")
+}
+
+// Only unit-testable code counts toward coverage & the HTML report.
+val excludedFromUnitTestCoverage =
+    listOf(
+        // Generated code
+        "*Dagger*",
+        "*Hilt*",
+        "*_Factory",
+        "*_Impl",
+        "*_MembersInjector",
+        "*.ComposableSingletons*",
+        // Android / Compose / DI glue (not unit-testable)
+        "*Activity",
+        "*Application",
+        "*App",
+        "*Route",
+        "*Screen",
+        "*Row",
+        "*.di.*",
+        "*Module",
+        "DataErrorUi*",
+    )
+
+// Measured coverage of testable classes only: 29.7% -> gate at 25%, raise as tests grow.
 val minCoveragePercent = 25
 
 kover {
     reports {
         filters {
             excludes {
-                classes(
-                    "*Dagger*",
-                    "*Hilt*",
-                    "*_Factory",
-                    "*_Impl",
-                    "*_MembersInjector",
-                    "*.ComposableSingletons*",
-                )
+                classes(*excludedFromUnitTestCoverage.toTypedArray())
             }
         }
         total {

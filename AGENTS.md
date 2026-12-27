@@ -126,9 +126,11 @@ sealed interface XxxUiEffect {
   - ViewModels: every `UiIntent` branch + `UiEffect` emission
   - Room DAO/DB with in-memory database (Robolectric deps ready)
   - At least one Compose UI test per key screen
-- **Kover** root merges all modules (`kover(project(":..."))`), excludes generated `*Dagger*`, `*Hilt*`, `*_Factory`, `*_Impl`, `*_MembersInjector`, `*.ComposableSingletons*`.
-- **Coverage gate:** `minBound(25)` line coverage (based on measured 26.9% baseline after first feature). Raise gradually as tests are added.
-- **CI (GitHub Actions):** `./gradlew check` + `koverXmlReport`.
+- **Kover** root merges all modules (`kover(project(":..."))`). `tasks.named("check")` explicitly depends on `:koverVerify`, `:koverHtmlReport`, `:koverXmlReport` (root has no AGP plugin).
+- **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`): all generated code (`*Dagger*`, `*Hilt*`, `*_Factory`, `*_Impl`, `*_MembersInjector`, `*.ComposableSingletons*`) and all non-unit-testable Android/Compose/DI glue (`*Activity`, `*Application`, `*App`, `*Route`, `*Screen`, `*Row`, `*.di.*`, `*Module`, `DataErrorUi*`).
+- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 29.7%). Raise gradually as tests are added.
+- **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user.
+- **CI (GitHub Actions):** `./gradlew check` + upload `build/reports/kover/html/` as artifact.
 
 ---
 

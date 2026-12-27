@@ -24,5 +24,9 @@ jobs:
       - name: Run ktlint, Detekt, Lint and tests
         run: ./gradlew check --no-daemon
 
-      - name: Generate Kover XML report
-        run: ./gradlew koverXmlReport --no-daemon
+      - name: Upload Kover HTML coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kover-html-report
+          path: build/reports/kover/html/
