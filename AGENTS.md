@@ -136,11 +136,17 @@ sealed interface XxxUiEffect {
 
 **On EVERY user request, first call `skill({ id: "pokelens-conventions" })` before reading code or making changes.** This file is auto-loaded into every session; the skill is the entry point that routes every task back to this contract.
 
-1. Read `AGENTS.md` → skill → reference feature (`:feature:pokemonlist`).
+**Skill registration (keeps this working consistently):** the skill lives in `.opencode/skills/pokelens-conventions/` (portable with the repo) and is symlinked to `~/.config/opencode/skills/pokelens-conventions` so OpenCode discovers it even when opened from the home directory. Verify anytime with `opencode api get /api/skill` — `pokelens-conventions` must appear in `ids`. Project `opencode.json` allows the `skill` action with no approval prompt.
+
+1. Read `AGENTS.md` → skill `pokelens-conventions` → `references/feature-template.md` → reference feature (`:feature:pokemonlist`).
 2. State which files will change before non-trivial edits.
-3. Make the smallest change that conforms to this contract.
-4. Run `./gradlew check -q` (quiet output saves tokens). Investigate failures from the concise error lines.
-5. Report what changed, what was verified, and any decision needing approval.
+3. Copy the template & mirror the reference feature; make the smallest change that conforms to this contract.
+4. **Fast loop:** `./gradlew :feature:<name>:testDebugUnitTest :app:compileDebugKotlin -q` (~10s). Final gate: `./gradlew check -q` once. Always `-q`; never dump verbose Gradle logs.
+5. **Max 2 compile-error retries.** On the 3rd, stop and inspect the library signature / §11 pitfalls instead of guessing. Never change AGP/Kotlin/dependency versions while implementing a feature.
+6. Report concisely what changed and what was verified, plus any decision needing approval.
+
+**Consistency target:** one feature ≈ 1 template read → ~5 files → 1× `./gradlew check -q` → short report.
+If a feature exceeds 3 build cycles, update `references/feature-template.md` or §11 — do not add more prose to this file.
 
 ---
 

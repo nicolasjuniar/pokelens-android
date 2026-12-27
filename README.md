@@ -13,7 +13,7 @@ Every line of production code in this repository is produced by an AI coding age
 | Piece | Role |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | Single source of truth: module boundaries, MVI/UDF, SOLID, locked decisions, API pitfalls, workflow |
-| [`.opencode/skills/pokelens-conventions`](.opencode/skills/pokelens-conventions/SKILL.md) | Skill loaded on every request; routes work back to `AGENTS.md` and the reference feature |
+| [`.opencode/skills/pokelens-conventions`](.opencode/skills/pokelens-conventions/SKILL.md) | Skill loaded on every request; routes to `AGENTS.md` + verified `references/feature-template.md` (also symlinked into `~/.config/opencode/skills/` so it stays active from any location) |
 | `gradle/libs.versions.toml` | One place for every dependency & SDK version |
 | `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |
 | `ktlint` + `Detekt` + Android Lint | Automated consistency guard via `./gradlew check -q` |

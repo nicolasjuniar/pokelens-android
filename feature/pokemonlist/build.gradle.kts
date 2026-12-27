@@ -5,8 +5,3 @@ plugins {
 android {
     namespace = "juniar.nicolas.pokelens.feature.pokemonlist"
 }
-
-dependencies {
-    implementation(libs.bundles.paging)
-    implementation(libs.coil.compose)
-}
