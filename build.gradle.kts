@@ -39,6 +39,7 @@ dependencies {
     kover(project(":core:network"))
     kover(project(":core:database"))
     kover(project(":core:data"))
+    kover(project(":core:designsystem"))
     kover(project(":core:testing"))
     kover(project(":feature:pokemonlist"))
     kover(project(":feature:pokemondetail"))
@@ -77,6 +78,15 @@ val excludedFromUnitTestCoverage =
         "*.di.*",
         "*Module",
         "*DataErrorUi*",
+        "*ThemeKt*",
+        "*ColorKt*",
+        "*TypeKt*",
+        "*SpacingKt*",
+        "juniar.nicolas.pokelens.core.designsystem.theme.Spacing",
+        "*ShapeKt*",
+        "*LoadingIndicatorKt*",
+        "*RetryMessageKt*",
+        "*ImageThumbnailKt*",
         "*UiEffect$*",
         // Pure data holders (no logic; covered via their mappers)
         "*Dto",

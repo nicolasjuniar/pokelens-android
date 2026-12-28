@@ -1,55 +1,45 @@
-# Feature template (verified against `:feature:pokemonlist`)
+# Generic feature template (Jetpack Compose + MVI + Hilt)
 
-Copy these skeletons into `:feature:<name>/src/.../juniar/nicolas/pokelens/feature/<name>/`,
-replace `<Name>` / `<name>`, then run `./gradlew :feature:<name>:testDebugUnitTest :app:compileDebugKotlin -q`
-followed by `./gradlew check -q`. Do NOT invent new imports or patterns.
+Copy into `<feature:module>/src/main/kotlin/<root.package>/feature/<name>/`, replace `<Name>`/`<name>`, then run the project's fast compile/test loop followed by full check. Do not invent new imports or patterns.
 
-`build.gradle.kts` — no dependency block needed (`pokelens.android.feature` already provides core, paging, coil, serialization, Hilt, Kotest, Turbine, `:core:testing`):
-
+`build.gradle.kts` — keep minimal; shared deps come from the project's feature convention plugin:
 ```kotlin
 plugins {
-    alias(libs.plugins.pokelens.android.feature)
+    alias(libs.plugins.<feature-convention-plugin>)
 }
 
 android {
-    namespace = "juniar.nicolas.pokelens.feature.<name>"
+    namespace = "<root.package>.feature.<name>"
 }
 ```
 
 ## `<Name>Contract.kt`
-
 ```kotlin
-package juniar.nicolas.pokelens.feature.<name>
+package <root.package>.feature.<name>
 
-import juniar.nicolas.pokelens.core.common.DataError
-import juniar.nicolas.pokelens.core.model.PokemonId
+import <root.package>.core.common.DataError
+import <root.package>.core.model.<DomainId>
 
-data class <Name>UiState(
-    val isLoading: Boolean = false,
-    val error: DataError? = null,
-)
+data class <Name>UiState(val isLoading: Boolean = false, val error: DataError? = null)
 
 sealed interface <Name>UiIntent {
     data object Refresh : <Name>UiIntent
-    data class PokemonClicked(val id: PokemonId) : <Name>UiIntent
+    data class ItemClicked(val id: <DomainId>) : <Name>UiIntent
 }
 
 sealed interface <Name>UiEffect {
-    data class NavigateToDetail(val id: PokemonId) : <Name>UiEffect
+    data class NavigateToDetail(val id: <DomainId>) : <Name>UiEffect
     data class ShowMessage(val error: DataError) : <Name>UiEffect
 }
 ```
 
 ## `<Name>ViewModel.kt`
-
 ```kotlin
-package juniar.nicolas.pokelens.feature.<name>
+package <root.package>.feature.<name>
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import juniar.nicolas.pokelens.core.domain.usecase.SetFavoriteUseCase
-import juniar.nicolas.pokelens.core.model.PokemonId
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,7 +52,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class <Name>ViewModel @Inject constructor(
-    private val setFavoriteUseCase: SetFavoriteUseCase, // inject :core:domain interfaces/UseCases only
+    // inject interfaces / UseCases from the domain module only
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(<Name>UiState())
     val uiState: StateFlow<<Name>UiState> = _uiState.asStateFlow()
@@ -73,7 +63,7 @@ class <Name>ViewModel @Inject constructor(
     fun onIntent(intent: <Name>UiIntent) {
         when (intent) {
             <Name>UiIntent.Refresh -> _uiState.update { it.copy(isLoading = true) }
-            is <Name>UiIntent.PokemonClicked -> emitEffect(<Name>UiEffect.NavigateToDetail(intent.id))
+            is <Name>UiIntent.ItemClicked -> emitEffect(<Name>UiEffect.NavigateToDetail(intent.id))
         }
     }
 
@@ -84,9 +74,8 @@ class <Name>ViewModel @Inject constructor(
 ```
 
 ## `<Name>Route.kt`
-
 ```kotlin
-package juniar.nicolas.pokelens.feature.<name>
+package <root.package>.feature.<name>
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,15 +93,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
-import juniar.nicolas.pokelens.core.model.PokemonId
-import juniar.nicolas.pokelens.feature.pokemonlist.format
 
 @Composable
-fun <Name>Route(onNavigateToDetail: (PokemonId) -> Unit, modifier: Modifier = Modifier) {
+fun <Name>Route(onNavigateToDetail: (<DomainId>) -> Unit, modifier: Modifier = Modifier) {
     val viewModel: <Name>ViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     LaunchedEffect(viewModel.uiEffect) {
@@ -120,9 +106,7 @@ fun <Name>Route(onNavigateToDetail: (PokemonId) -> Unit, modifier: Modifier = Mo
             viewModel.uiEffect.collect { effect ->
                 when (effect) {
                     is <Name>UiEffect.NavigateToDetail -> onNavigateToDetail(effect.id)
-                    is <Name>UiEffect.ShowMessage -> {
-                        snackbarHostState.showSnackbar(effect.error.format(context))
-                    }
+                    is <Name>UiEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.error.userMessage())
                 }
             }
         }
@@ -136,9 +120,8 @@ fun <Name>Route(onNavigateToDetail: (PokemonId) -> Unit, modifier: Modifier = Mo
 ```
 
 ## `<Name>Screen.kt` (stateless)
-
 ```kotlin
-package juniar.nicolas.pokelens.feature.<name>
+package <root.package>.feature.<name>
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
@@ -154,20 +137,18 @@ fun <Name>Screen(
     modifier: Modifier = Modifier,
 ) {
     Scaffold(modifier = modifier, topBar = { TopAppBar(title = { Text("<Name>") }) }) { padding ->
-        // content uses padding; no business logic, only state in + intent out
+        // content uses padding; state in + intent out, no business logic
     }
 }
 ```
 
 ## `<Name>ViewModelTest.kt`
-
 ```kotlin
-package juniar.nicolas.pokelens.feature.<name>
+package <root.package>.feature.<name>
 
 import app.cash.turbine.test
 import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
-import juniar.nicolas.pokelens.core.model.PokemonId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -178,32 +159,30 @@ class <Name>ViewModelTest : StringSpec({
     beforeSpec { Dispatchers.setMain(dispatcher) }
     afterSpec { Dispatchers.resetMain() }
 
-    "emits NavigateToDetail on PokemonClicked" {
+    "emits NavigateToDetail on ItemClicked" {
         val viewModel = <Name>ViewModel()
-        viewModel.onIntent(<Name>UiIntent.PokemonClicked(PokemonId(25)))
+        viewModel.onIntent(<Name>UiIntent.ItemClicked(<DomainId>(1)))
         viewModel.uiEffect.test {
-            awaitItem() shouldBe <Name>UiEffect.NavigateToDetail(PokemonId(25))
+            awaitItem() shouldBe <Name>UiEffect.NavigateToDetail(<DomainId>(1))
             cancelAndIgnoreRemainingEvents()
         }
     }
 })
 ```
 
-## Paging list additions (only when the feature shows paginated Pokemon)
-
+## Paging list additions (optional)
 ```kotlin
-import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.map as mapPagingData
 import androidx.paging.compose.itemKey
 
-// in ViewModel:
-import androidx.paging.map as mapPagingData
-val pokemonPagingData: Flow<PagingData<PokemonUiModel>> = repository.observePagedPokemon()
-    .map { pagingData -> pagingData.mapPagingData(PokemonUiModel::fromDomain) }
+// ViewModel:
+val pagedItems: Flow<PagingData<<UiModel>>> = repository.observePagedItems()
+    .map { pagingData -> pagingData.mapPagingData(<UiModel>::fromDomain) }
     .cachedIn(viewModelScope)
 
-// in Screen LazyColumn:
-items(count = pagingItems.itemCount, key = pagingItems.itemKey { it.id.value }) { index ->
-    val pokemon = pagingItems[index] ?: return@items
-    PokemonRow(pokemon, /* ... */)
+// Screen LazyColumn:
+items(count = pagingItems.itemCount, key = pagingItems.itemKey { it.id }) { index ->
+    val item = pagingItems[index] ?: return@items
+    // render item
 }
 ```

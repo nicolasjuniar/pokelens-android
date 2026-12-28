@@ -20,8 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
+import juniar.nicolas.pokelens.core.designsystem.component.ImageThumbnail
+import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
 import juniar.nicolas.pokelens.core.model.PokemonId
 
 @Composable
@@ -35,18 +35,15 @@ internal fun PokemonRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onPokemonClick(pokemon.id) }
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = pokemon.spriteUrl,
-            contentDescription = stringResource(
-                R.string.feature_pokemon_sprite,
-                pokemon.displayName,
-            ),
-            modifier = Modifier.size(56.dp),
+        ImageThumbnail(
+            imageUrl = pokemon.spriteUrl,
+            contentDescription = stringResource(R.string.feature_pokemon_sprite, pokemon.displayName),
+            modifier = Modifier.size(Spacing.xxl + Spacing.xl),
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(Spacing.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = pokemon.displayName,

@@ -12,6 +12,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", project(":core:common"))
             add("implementation", project(":core:model"))
             add("implementation", project(":core:domain"))
+            add("implementation", project(":core:designsystem"))
             add("implementation", libs.findBundle("paging").get())
             add("implementation", libs.findLibrary("coil-compose").get())
             add("implementation", libs.findLibrary("kotlinx-serialization-json").get())

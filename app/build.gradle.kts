@@ -16,7 +16,9 @@ dependencies {
     implementation(projects.core.common)
     implementation(projects.core.model)
     implementation(projects.core.data)
+    implementation(projects.core.designsystem)
     implementation(projects.feature.pokemonlist)
+    implementation(projects.feature.pokemondetail)
 
     implementation(libs.bundles.paging)
     implementation(libs.androidx.navigation3.runtime)

@@ -1,0 +1,15 @@
+<resources>
+    <string name="feature_detail_title">Pokemon Detail</string>
+    <string name="feature_detail_back">Back</string>
+    <string name="feature_detail_favorite_add">Add to favorites</string>
+    <string name="feature_detail_favorite_remove">Remove from favorites</string>
+    <string name="feature_detail_sprite">%1$s sprite</string>
+    <string name="feature_detail_height">Height</string>
+    <string name="feature_detail_weight">Weight</string>
+    <string name="feature_detail_types">Types</string>
+    <string name="feature_detail_abilities">Abilities</string>
+    <string name="feature_detail_stats">Base Stats</string>
+    <string name="feature_detail_measurement_m">%.1f m</string>
+    <string name="feature_detail_measurement_kg">%.1f kg</string>
+    <string name="feature_detail_empty">No detail available.</string>
+</resources>

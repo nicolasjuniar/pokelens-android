@@ -13,16 +13,21 @@ Every line of production code in this repository is produced by an AI coding age
 | Piece | Role |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | Single source of truth: module boundaries, MVI/UDF, SOLID, locked decisions, API pitfalls, workflow |
-| [`.opencode/skills/pokelens-conventions`](.opencode/skills/pokelens-conventions/SKILL.md) | Skill loaded on every request; routes to `AGENTS.md` + verified `references/feature-template.md` (also symlinked into `~/.config/opencode/skills/` so it stays active from any location) |
+| **AGENTS.md / CLAUDE.md** | Project-specific contract (package, SDK/toolchain, locked decisions, module map, verification); `CLAUDE.md` is a symlink so Claude Code and other tools share it |
+| **Generic skills (4, portable)** | Canonical sources in `skills/` following the [Agent Skills](https://agentskills.io) open standard; symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `~/.agents/skills`, `~/.config/opencode/skills` for cross-tool access: |
+| ↳ [`agentic-conventions`](skills/agentic-conventions/SKILL.md) | Router loaded on every request; `references/feature-template.md`, delegates to the smallest relevant skill |
+| ↳ [`design-system`](skills/design-system/SKILL.md) | Generic Atomic Design / Design System, `references/atomic-design.md` |
+| ↳ [`android-testing`](skills/android-testing/SKILL.md) | Kotest / Turbine / Kover, `references/unit-test-recipes.md`, 0% audit & coverage gate |
+| ↳ [`agentic-maintenance`](skills/agentic-maintenance/SKILL.md) | README / skill / agent updates, `references/readme-maintenance.md` |
+| **Generic subagents (3, portable)** | Canonical sources in `agents/`, symlinked into `.claude/agents`, `.opencode/agents`, `~/.config/opencode/agents`: [`contract-maintainer`](agents/contract-maintainer.md) (contract & templates), [`design-system-auditor`](agents/design-system-auditor.md) (UI boundaries & tokens), [`readme-maintainer`](agents/readme-maintainer.md) (README sync) |
 | `gradle/libs.versions.toml` | One place for every dependency & SDK version |
 | `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |
 | `ktlint` + `Detekt` + Android Lint | Automated consistency guard via `./gradlew check -q` |
-| `Kotest` + `Turbine` + `Kover` | Test & coverage foundation (gate ≥25% line coverage) |
-| `.opencode/agents/pokelens-maintainer.md` | Self-maintenance subagent (symlinked to `~/.config/opencode/agents/`); auto-invoked after each feature to sharpen `AGENTS.md`, the skill, and `references/` |
+| `Kotest` + `Turbine` + `Kover` | Test & coverage foundation (HTML/XML reports; gate ≥25% line coverage) |
 | `.github/workflows/check.yml` | CI verification on every push / PR |
 
 **Human role:** name the feature, define architecture decisions, review diffs, write commits, and push.
-**Agent role:** consult the skill + `AGENTS.md`, decide the UI, implement architecture/logic/tests uniformly, verify with `./gradlew check -q`, and report deviations.
+**Agent role:** consult the router skill + `AGENTS.md`, decide the UI, implement architecture/logic/tests uniformly, verify with `./gradlew check -q`, and report deviations.
 
 This setup is intentional portfolio material: it demonstrates that an Android developer can direct agents to produce **uniform, maintainable code** instead of patchwork.
 
@@ -31,7 +36,7 @@ This setup is intentional portfolio material: it demonstrates that an Android de
 ## Stack
 
 - **Architecture:** Clean Architecture · Multi-module · Repository pattern · MVI + UDF (`UiState` / `UiIntent` / `UiEffect`) · SOLID
-- **UI:** Jetpack Compose · Material 3 · Single Activity · Bottom Navigation · Navigation 3 · Coil · Edge-to-edge
+- **UI:** Jetpack Compose · Material 3 · Single Activity · Bottom Navigation · Navigation 3 · Coil · Edge-to-edge · **Design System** (`:core:designsystem`: `PokeLensTheme` light/dark, semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`LoadingIndicator`/`RetryMessage` atoms & molecules) with **Atomic Design** taxonomy; no "UIKit"
 - **DI:** Hilt (KSP)
 - **Network:** Retrofit · OkHttp · `kotlinx.serialization`
 - **Persistence & Pagination:** Room (single source of truth) · Paging 3 + `RemoteMediator`
@@ -66,7 +71,7 @@ This setup is intentional portfolio material: it demonstrates that an Android de
 Status is updated as each feature is completed and verified.
 
 ### Done
-- [x] Agent contract (`AGENTS.md` + `.opencode/skills/pokelens-conventions`) + convention plugins + version catalog
+- [x] Agent contract (`AGENTS.md` + 4 portable generic skills + 3 generic subagents) + convention plugins + version catalog
 - [x] Multi-module scaffold, Hilt application, Single Activity shell
 - [x] ktlint / Detekt / Lint / Kover / Kotest setup + GitHub Actions check
 - [x] `:core:common` — `AppResult`, `DataError`, `DispatcherProvider`
@@ -82,11 +87,12 @@ Status is updated as each feature is completed and verified.
 - [x] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Route, Screen, Kotest tests
 - [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
-- [x] Kover aggregation + coverage gate (≥25%; measured 91.2%)
+- [x] Kover aggregation + coverage gate (≥25%; measured 93.2% — 357/383, 0% classes = 0)
+- [x] `:core:designsystem` — `PokeLensTheme` (light/dark), semantic tokens, `ImageThumbnail`/`LoadingIndicator`/`RetryMessage`, `DataErrorUi`
+- [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests
 
 ### Next
 - [ ] Room DAO in-memory test (Robolectric)
-- [ ] `:feature:pokemondetail` — stats, abilities, sprites (mirrors reference feature)
 - [ ] Compose UI tests for key screens
 - [ ] `docs/architecture.md` (ADR / decision log)
 - [ ] README screenshots & release build

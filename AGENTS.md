@@ -10,7 +10,7 @@ Read it before writing or changing any code. When in doubt, follow the existing 
 
 ## 0. Non-negotiable rules
 
-1. **User only names the feature.** The agent consults `AGENTS.md` + skill `pokelens-conventions`, decides the UI, and implements architecture, logic, tests, and verification without asking for UI details. User reviews architecture & decisions.
+1. **User only names the feature.** The agent consults `AGENTS.md` + skill `agentic-conventions`, decides the UI, and implements architecture, logic, tests, and verification without asking for UI details. User reviews architecture & decisions.
 2. **Mirror the reference feature.** Before adding a screen/feature, read `:feature:pokemonlist` end-to-end and copy its Contract / ViewModel / Route / Screen / Test structure. Do not invent a new pattern per feature.
 3. **Every dependency is declared in `gradle/libs.versions.toml` first** — no inline versions in module scripts.
 4. **No hardcoded versions, SDK values, URLs, or UI text** in `build.gradle.kts` or Composables.
@@ -33,9 +33,10 @@ Dependency rule: **inner layers never know about outer layers** (`feature` → `
 :core:network            Retrofit, DTOs, mappers, OkHttp/Retrofit Hilt module
 :core:database           Room DB, Entities, DAOs, TypeConverters, Hilt module
 :core:data               Repository implementations, RemoteMediator, error mapping, @Binds
+:core:designsystem       Generic domain-agnostic Design System: PokeLensTheme, tokens, atoms/molecules, DataErrorUi
 :core:testing            FakePokemonRepository, TestDispatcherProvider, sample fixtures
 :feature:pokemonlist     Reference feature (Paging 3 list + favorites + bottom nav tabs)
-:feature:pokemondetail   Detail screen (next feature)
+:feature:pokemondetail   Detail screen (PokeAPI detail, favorite, stats/abilities; mirrors list feature)
 :build-logic             Gradle convention plugins (see §6)
 ```
 
@@ -101,7 +102,7 @@ sealed interface XxxUiEffect {
 - **Exactly one Activity** (`MainActivity`): `enableEdgeToEdge()`, `setContent { PokeLensApp() }`. No other Activities.
 - **One `NavDisplay`** (Navigation 3) in `:app` with typed `@Serializable : PokeLensDestination : NavKey` routes, `rememberNavBackStack`, `rememberSaveableStateHolderNavEntryDecorator()`, `rememberViewModelStoreNavEntryDecorator()`.
 - Bottom navigation: `PokeLensBottomBar` with tabs **Pokemon** (`PokemonListRoute`) and **Favorites** (`FavoritesRoute`); hidden on detail destination; switching tabs clears back stack.
-- Strings/colors/dimens from resources & theme; `contentDescription` for images (including sprites).
+- **Design System / Atomic Design:** see `skills/design-system/references/atomic-design.md`. Generic domain-free atoms/molecules live in `:core:designsystem` (`LoadingIndicator`, `RetryMessage`, `ImageThumbnail`, `DataErrorUi`) with one `PokeLensTheme` (light/dark semantic color tokens, `Type`, `Spacing`, `Shape`) wrapping `PokeLensApp()`; domain-specific reuse (`PokemonRow`) is a **shared component**, single-screen UI stays local. No `Poke*`/`Pokemon*` component names or `:core:model` deps in design system; no hardcoded colors/dimens in features.
 - Agent decides UI freely — user cares about architecture, SOLID, and consistency.
 
 ---
@@ -128,8 +129,8 @@ sealed interface XxxUiEffect {
   - At least one Compose UI test per key screen
 - **Kover** root merges all modules (`kover(project(":..."))`). `tasks.named("check")` explicitly depends on `:koverVerify`, `:koverHtmlReport`, `:koverXmlReport` (root has no AGP plugin).
 - **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`, rationale in §11): generated (`*Dagger*`, `*Hilt*`, `*.hilt.*`, `*.dagger.*`, `*hilt_aggregated_deps*`, `*_Factory`, `*_Impl*`, `*_MembersInjector`, `*.ComposableSingletons*`, `*DefaultImpls`), Android/Compose/DI glue (`*Activity`, `*Application`, `*AppKt*`, `*RouteKt*`, `*ScreenKt*`, `*RowKt*`, `*.di.*`, `*Module`, `*DataErrorUi*`), pure data holders (`*Dto*`, `*Entity*`, `*PokemonSummary`, `juniar.nicolas.pokelens.core.domain.repository.PokemonRepository`, `*DataError$*`), and 1-line PagingData bridging lambdas (`*observePagedPokemon$2$1`, `*pokemonPagingData$1$1`).
-- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 91.2% — 291/319 lines, 0% classes = 0). Raise gradually as tests are added.
-- **Mandatory unit tests:** every non-excluded class touched must have tests following `.opencode/skills/pokelens-conventions/references/unit-test-recipes.md` (mappers, UseCases, ViewModel intents/effects, repository error mapping).
+- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 93.2% — 357/383 lines, 0% classes = 0 after `:feature:pokemondetail`). Raise gradually as tests are added.
+- **Mandatory unit tests:** every non-excluded class touched must have tests following `skills/android-testing/references/unit-test-recipes.md` (mappers, UseCases, ViewModel intents/effects, repository error mapping).
 - **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user. If `excludedFromUnitTestCoverage` changed, force fresh reports with `./gradlew :koverHtmlReport :koverXmlReport --rerun-tasks -q` (Kover can leave HTML `UP-TO-DATE` with stale numbers).
 - **CI (GitHub Actions):** `./gradlew check` + upload `build/reports/kover/html/` as artifact.
 
@@ -137,11 +138,18 @@ sealed interface XxxUiEffect {
 
 ## 8. Agent workflow
 
-**On EVERY user request, first call `skill({ id: "pokelens-conventions" })` before reading code or making changes.** This file is auto-loaded into every session; the skill is the entry point that routes every task back to this contract.
+**On EVERY user request, first call `skill({ id: "agentic-conventions" })` before reading code or making changes.** This file auto-loads in every session and holds **project-specific facts**; skills in `skills/` are **generic and portable** across projects/tools. The router delegates to the smallest relevant skill (no overkill):
 
-**Skill registration (keeps this working consistently):** the skill lives in `.opencode/skills/pokelens-conventions/` (portable with the repo) and is symlinked to `~/.config/opencode/skills/pokelens-conventions` so OpenCode discovers it even when opened from the home directory. Verify anytime with `opencode api get /api/skill` — `pokelens-conventions` must appear in `ids`. Project `opencode.json` allows the `skill` action with no approval prompt.
+| Skill (generic) | Load when |
+|---|---|
+| `agentic-conventions` | Every request (router + `references/feature-template.md`) |
+| `design-system` | UI / Compose / theme / design system (`references/atomic-design.md`) |
+| `android-testing` | Tests / Kotest / Kover / 0% audit / HTML report (`references/unit-test-recipes.md`) |
+| `agentic-maintenance` | Updating skills/agents/README or codifying patterns (`references/readme-maintenance.md`) |
 
-1. Read `AGENTS.md` → skill `pokelens-conventions` → `references/feature-template.md` → reference feature (`:feature:pokemonlist`).
+**Cross-tool registration:** canonical generic skills live in `skills/` and generic agents in `agents/` (Agent Skills open standard `agentskills.io`: `SKILL.md` with lowercase hyphenated `name` matching directory). Symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `.claude/agents`, `.opencode/agents`, `~/.config/opencode/{skills,agents}`, and `~/.agents/skills` so OpenCode, Claude Code, Codex/AGENTS.md-compatible tools, and other agentic clients discover the same definitions. `CLAUDE.md` → `AGENTS.md`. Verify with `opencode api get /api/skill` and `/api/agent`. Project `opencode.json` allows the `skill` action with no approval prompt.
+
+1. Read `AGENTS.md` → skill `agentic-conventions` → `skills/agentic-conventions/references/feature-template.md` → reference feature (`:feature:pokemonlist`).
 2. State which files will change before non-trivial edits.
 3. Copy the template & mirror the reference feature; make the smallest change that conforms to this contract.
 4. **Fast loop:** `./gradlew :feature:<name>:testDebugUnitTest :app:compileDebugKotlin -q` (~10s). Final gate: `./gradlew check -q` once. Always `-q`; never dump verbose Gradle logs.
@@ -151,7 +159,10 @@ sealed interface XxxUiEffect {
 **Consistency target:** one feature ≈ 1 template read → ~5 files → 1× `./gradlew check -q` → short report.
 If a feature exceeds 3 build cycles, update `references/feature-template.md` or §11 — do not add more prose to this file.
 
-**Self-maintenance:** after every feature (or any repeated mistake/lookup), invoke the `pokelens-maintainer` subagent to capture new patterns into this file, the skill, and `references/`. Never wait for the user to remind you.
+**Self-maintenance (automatic, no user reminder):**
+- After every feature (or repeated mistake/lookup) → launch `contract-maintainer` subagent to capture project-specific pitfalls in `AGENTS.md` and generic recipes in `skills/`.
+- For any UI work → consult `skills/design-system/references/atomic-design.md` and launch `design-system-auditor` subagent to classify composables and guard `:core:designsystem` boundaries.
+- After every finished feature or optimization → launch `readme-maintainer` subagent to sync `README.md → Progress` / coverage / agentic table.
 
 ---
 
@@ -170,7 +181,7 @@ If a feature exceeds 3 build cycles, update `references/feature-template.md` or 
 | Git policy | Owner reviews and creates commits; **never push** from an agent |
 
 ### Current state
-`:core:*` complete + `:feature:pokemonlist` implemented (Paging 3 list, favorites tab, bottom navigation, detail placeholder). Next: `:feature:pokemondetail`. Update `README.md → Progress` whenever a feature is completed.
+`:core:*` + `:core:designsystem` + `:feature:pokemonlist` + `:feature:pokemondetail` implemented (Paging 3 list, favorites tab, bottom navigation, PokeAPI detail screen with theme tokens). Next: Compose UI tests, Room DAO in-memory test, `docs/architecture.md`, screenshots. Update `README.md → Progress` whenever a feature is completed.
 
 ---
 

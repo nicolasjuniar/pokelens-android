@@ -1,10 +1,11 @@
-package juniar.nicolas.pokelens.feature.pokemonlist
+package juniar.nicolas.pokelens.core.designsystem
 
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import juniar.nicolas.pokelens.core.common.DataError
+import juniar.nicolas.pokelens.core.designsystem.R
 
 @StringRes
 fun DataError.messageResId(): Int = when (this) {
