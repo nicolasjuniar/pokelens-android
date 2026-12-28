@@ -3,7 +3,7 @@ package juniar.nicolas.pokelens
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.List
-import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -11,8 +11,11 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
@@ -22,18 +25,22 @@ import androidx.navigation3.ui.NavDisplay
 import juniar.nicolas.pokelens.core.designsystem.theme.PokeLensTheme
 import juniar.nicolas.pokelens.core.model.PokemonId
 import juniar.nicolas.pokelens.feature.auth.LoginRoute
-import juniar.nicolas.pokelens.feature.auth.ProfileRoute
 import juniar.nicolas.pokelens.feature.auth.RegisterRoute
 import juniar.nicolas.pokelens.feature.auth.SplashRoute
 import juniar.nicolas.pokelens.feature.pokemondetail.PokemonDetailRoute
 import juniar.nicolas.pokelens.feature.pokemonlist.FavoritesRoute
 import juniar.nicolas.pokelens.feature.pokemonlist.PokemonListRoute
+import juniar.nicolas.pokelens.feature.settings.LanguageSelectionRoute
+import juniar.nicolas.pokelens.feature.settings.SettingsRoute
 import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface PokeLensDestination : NavKey {
     @Serializable
     data object Splash : PokeLensDestination
+
+    @Serializable
+    data object LanguageSelection : PokeLensDestination
 
     @Serializable
     data object Login : PokeLensDestination
@@ -48,7 +55,7 @@ sealed interface PokeLensDestination : NavKey {
     data object Favorites : PokeLensDestination
 
     @Serializable
-    data object Profile : PokeLensDestination
+    data object Settings : PokeLensDestination
 
     @Serializable
     data class PokemonDetail(val id: Int) : PokeLensDestination
@@ -56,7 +63,10 @@ sealed interface PokeLensDestination : NavKey {
 
 @Composable
 fun PokeLensApp() {
-    PokeLensTheme {
+    val appViewModel: AppViewModel = hiltViewModel()
+    val themeMode by appViewModel.themeMode.collectAsStateWithLifecycle()
+
+    PokeLensTheme(themeMode = themeMode) {
         val backStack = rememberNavBackStack(PokeLensDestination.Splash)
         val currentDestination = backStack.lastOrNull()
 
@@ -70,12 +80,12 @@ fun PokeLensApp() {
                 if (
                     currentDestination is PokeLensDestination.PokemonList ||
                     currentDestination is PokeLensDestination.Favorites ||
-                    currentDestination is PokeLensDestination.Profile
+                    currentDestination is PokeLensDestination.Settings
                 ) {
                     PokeLensBottomBar(
                         selectedTab = when (currentDestination) {
                             is PokeLensDestination.Favorites -> 1
-                            is PokeLensDestination.Profile -> 2
+                            is PokeLensDestination.Settings -> 2
                             else -> 0
                         },
                         onSelectTab = { index ->
@@ -83,7 +93,7 @@ fun PokeLensApp() {
                                 when (index) {
                                     0 -> PokeLensDestination.PokemonList
                                     1 -> PokeLensDestination.Favorites
-                                    else -> PokeLensDestination.Profile
+                                    else -> PokeLensDestination.Settings
                                 },
                             )
                         },
@@ -102,8 +112,16 @@ fun PokeLensApp() {
                     when (key) {
                         is PokeLensDestination.Splash -> NavEntry(key) {
                             SplashRoute(
+                                onNavigateLanguageSelection = {
+                                    replaceWith(PokeLensDestination.LanguageSelection)
+                                },
                                 onNavigateHome = { replaceWith(PokeLensDestination.PokemonList) },
                                 onNavigateLogin = { replaceWith(PokeLensDestination.Login) },
+                            )
+                        }
+                        is PokeLensDestination.LanguageSelection -> NavEntry(key) {
+                            LanguageSelectionRoute(
+                                onLanguageConfirmed = { replaceWith(PokeLensDestination.Splash) },
                             )
                         }
                         is PokeLensDestination.Login -> NavEntry(key) {
@@ -134,8 +152,8 @@ fun PokeLensApp() {
                                 onNavigateToLogin = { replaceWith(PokeLensDestination.Login) },
                             )
                         }
-                        is PokeLensDestination.Profile -> NavEntry(key) {
-                            ProfileRoute(
+                        is PokeLensDestination.Settings -> NavEntry(key) {
+                            SettingsRoute(
                                 onNavigateLogin = { replaceWith(PokeLensDestination.Login) },
                             )
                         }
@@ -189,11 +207,11 @@ private fun PokeLensBottomBar(
             onClick = { onSelectTab(2) },
             icon = {
                 Icon(
-                    imageVector = Icons.Rounded.Person,
-                    contentDescription = stringResource(R.string.nav_profile),
+                    imageVector = Icons.Rounded.Settings,
+                    contentDescription = stringResource(R.string.nav_settings),
                 )
             },
-            label = { Text(text = stringResource(R.string.nav_profile)) },
+            label = { Text(text = stringResource(R.string.nav_settings)) },
         )
     }
 }

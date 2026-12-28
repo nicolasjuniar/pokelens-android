@@ -47,6 +47,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
 
         dependencies {
             add("implementation", libs.findLibrary("kotlinx-coroutines-android").get())
+            add("implementation", libs.findLibrary("androidx-appcompat").get())
             add("testImplementation", libs.findBundle("unit-testing").get())
         }
 

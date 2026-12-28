@@ -7,9 +7,9 @@ import juniar.nicolas.pokelens.core.domain.auth.AuthError
 import juniar.nicolas.pokelens.core.domain.auth.AuthFailure
 import juniar.nicolas.pokelens.core.domain.repository.AuthRepository
 import juniar.nicolas.pokelens.core.domain.usecase.LoginUseCase
-import juniar.nicolas.pokelens.core.domain.usecase.LogoutUseCase
 import juniar.nicolas.pokelens.core.domain.usecase.RegisterUseCase
 import juniar.nicolas.pokelens.core.testing.FakeAuthRepository
+import juniar.nicolas.pokelens.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -22,8 +22,18 @@ class AuthViewModelTest : StringSpec({
 
     fun repository(): AuthRepository = FakeAuthRepository()
 
-    "splash routes to login when no session" {
-        val viewModel = SplashViewModel(repository())
+    "splash routes to language selection when language not chosen" {
+        val viewModel = SplashViewModel(repository(), FakeSettingsRepository(languageTag = null))
+        viewModel.checkSession()
+
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe SplashUiEffect.NavigateToLanguageSelection
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    "splash routes to login when language chosen but no session" {
+        val viewModel = SplashViewModel(repository(), FakeSettingsRepository(languageTag = "en"))
         viewModel.checkSession()
 
         viewModel.uiEffect.test {
@@ -32,10 +42,10 @@ class AuthViewModelTest : StringSpec({
         }
     }
 
-    "splash routes to home when session exists" {
+    "splash routes to home when language chosen and session exists" {
         val repository = repository()
         kotlinx.coroutines.runBlocking { repository.register("Nicolas", "juniar", "secret123") }
-        val viewModel = SplashViewModel(repository)
+        val viewModel = SplashViewModel(repository, FakeSettingsRepository(languageTag = "en"))
         viewModel.checkSession()
 
         viewModel.uiEffect.test {
@@ -108,20 +118,5 @@ class AuthViewModelTest : StringSpec({
             awaitItem() shouldBe RegisterUiEffect.NavigateHome
             cancelAndIgnoreRemainingEvents()
         }
-    }
-
-    "profile shows user name and logout navigates to login" {
-        val repository = repository()
-        kotlinx.coroutines.runBlocking { repository.register("Nicolas", "juniar", "secret123") }
-        val viewModel = ProfileViewModel(repository, LogoutUseCase(repository))
-
-        viewModel.uiState.value.user?.name shouldBe "Nicolas"
-        viewModel.onIntent(ProfileUiIntent.LogoutClicked)
-
-        viewModel.uiEffect.test {
-            awaitItem() shouldBe ProfileUiEffect.NavigateLogin
-            cancelAndIgnoreRemainingEvents()
-        }
-        viewModel.uiState.value.user shouldBe null
     }
 })

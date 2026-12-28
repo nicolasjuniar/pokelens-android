@@ -42,6 +42,7 @@ dependencies {
     kover(project(":core:designsystem"))
     kover(project(":core:testing"))
     kover(project(":feature:auth"))
+    kover(project(":feature:settings"))
     kover(project(":feature:pokemonlist"))
     kover(project(":feature:pokemondetail"))
 }
@@ -71,6 +72,8 @@ val excludedFromUnitTestCoverage =
         "*DefaultImpls",
         // Android / Compose / DI glue (Kotlin file facades end in Kt)
         "*Activity",
+        "*MainActivity*",
+        "*AppViewModel",
         "*Application",
         "*AppKt*",
         "*Destination*",
@@ -94,6 +97,11 @@ val excludedFromUnitTestCoverage =
         "*LoginScreenKt*",
         "*RegisterScreenKt*",
         "*ProfileScreenKt*",
+        "*SettingsScreenKt*",
+        "*LanguageSelectionScreenKt*",
+        "*AppModule*",
+        "*AndroidLocaleController*",
+        "*DataStoreSettingsRepository*",
         "*SplashRouteKt*",
         "*UiEffect$*",
         "*UiIntent$*",

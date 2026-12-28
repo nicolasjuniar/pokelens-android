@@ -1,4 +1,4 @@
-package juniar.nicolas.pokelens.feature.auth
+package juniar.nicolas.pokelens.feature.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -8,20 +8,20 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
-fun ProfileRoute(
-    onNavigateLogin: () -> Unit,
+fun LanguageSelectionRoute(
+    onLanguageConfirmed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val viewModel: ProfileViewModel = hiltViewModel()
+    val viewModel: LanguageSelectionViewModel = hiltViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(viewModel.uiEffect) {
         viewModel.uiEffect.collect { effect ->
             when (effect) {
-                ProfileUiEffect.NavigateLogin -> onNavigateLogin()
+                is LanguageSelectionUiEffect.NavigateNext -> onLanguageConfirmed()
             }
         }
     }
 
-    ProfileScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    LanguageSelectionScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
 }

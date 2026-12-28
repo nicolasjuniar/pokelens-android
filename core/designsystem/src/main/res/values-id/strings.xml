@@ -1,0 +1,10 @@
+<resources>
+    <string name="ds_loading">Memuat…</string>
+    <string name="ds_retry">Coba lagi</string>
+    <string name="error_network">Masalah jaringan. Silakan coba lagi.</string>
+    <string name="error_http">Server mengembalikan error %1$d.</string>
+    <string name="error_serialization">Gagal membaca data dari server.</string>
+    <string name="error_offline">Kamu tampaknya sedang offline.</string>
+    <string name="error_unknown">Terjadi kesalahan.</string>
+    <string name="error_load_content">Gagal memuat konten. Silakan coba lagi.</string>
+</resources>

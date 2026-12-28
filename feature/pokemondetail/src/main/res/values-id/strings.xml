@@ -1,0 +1,15 @@
+<resources>
+    <string name="feature_detail_title">Detail Pokemon</string>
+    <string name="feature_detail_back">Kembali</string>
+    <string name="feature_detail_favorite_add">Tambah ke favorit</string>
+    <string name="feature_detail_favorite_remove">Hapus dari favorit</string>
+    <string name="feature_detail_sprite">Gambar %1$s</string>
+    <string name="feature_detail_height">Tinggi</string>
+    <string name="feature_detail_weight">Berat</string>
+    <string name="feature_detail_types">Tipe</string>
+    <string name="feature_detail_abilities">Kemampuan</string>
+    <string name="feature_detail_stats">Stat Dasar</string>
+    <string name="feature_detail_measurement_m">%.1f m</string>
+    <string name="feature_detail_measurement_kg">%.1f kg</string>
+    <string name="feature_detail_empty">Detail tidak tersedia.</string>
+</resources>

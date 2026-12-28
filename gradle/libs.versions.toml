@@ -33,6 +33,7 @@ room = "2.8.5"
 paging = "3.5.3"
 coil = "2.7.0"
 datastore = "1.3.0"
+appcompat = "1.8.0"
 
 # Quality & testing
 kotest = "6.2.4"
@@ -92,6 +93,7 @@ paging-runtime = { module = "androidx.paging:paging-runtime-ktx", version.ref = 
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
 coil-compose = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompat" }
 
 # Testing
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5-jvm", version.ref = "kotest" }

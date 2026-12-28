@@ -1,0 +1,15 @@
+<resources>
+    <string name="feature_settings_title">Pengaturan</string>
+    <string name="feature_settings_language">Bahasa</string>
+    <string name="feature_settings_theme">Tema</string>
+    <string name="feature_settings_theme_system">Bawaan sistem</string>
+    <string name="feature_settings_theme_light">Terang</string>
+    <string name="feature_settings_theme_dark">Gelap</string>
+    <string name="feature_settings_account">Akun</string>
+    <string name="feature_settings_guest_message">Jelajahi Pokemon sebagai tamu. Login untuk menyimpan favorit.</string>
+    <string name="feature_settings_login_button">Login</string>
+    <string name="feature_settings_logout">Keluar</string>
+    <string name="feature_settings_signed_in_as">Login sebagai %1$s</string>
+    <string name="feature_language_title">Pilih bahasa</string>
+    <string name="feature_language_continue">Lanjut</string>
+</resources>

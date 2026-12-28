@@ -2,7 +2,6 @@
     <string name="feature_auth_app_name">PokeLens</string>
     <string name="feature_auth_login_title">Welcome back</string>
     <string name="feature_auth_register_title">Create account</string>
-    <string name="feature_auth_profile_title">Profile</string>
     <string name="feature_auth_username">Username</string>
     <string name="feature_auth_password">Password</string>
     <string name="feature_auth_name">Name</string>
@@ -12,9 +11,6 @@
     <string name="feature_auth_guest_button">Continue as guest</string>
     <string name="feature_auth_go_to_register">No account? Register</string>
     <string name="feature_auth_go_to_login">Have an account? Login</string>
-    <string name="feature_auth_logout">Logout</string>
-    <string name="feature_auth_signed_in_as">Signed in as %1$s</string>
-    <string name="feature_auth_guest_message">Browse Pokemon as a guest. Login to save favorites.</string>
     <string name="feature_auth_error_empty_name">Name is required.</string>
     <string name="feature_auth_error_empty_username">Username is required.</string>
     <string name="feature_auth_error_password_short">Password must be at least %1$d characters.</string>

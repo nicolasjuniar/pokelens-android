@@ -1,0 +1,99 @@
+package juniar.nicolas.pokelens.feature.settings
+
+import app.cash.turbine.test
+import io.kotest.core.spec.style.StringSpec
+import io.kotest.matchers.shouldBe
+import juniar.nicolas.pokelens.core.common.AppLanguage
+import juniar.nicolas.pokelens.core.common.AppThemeMode
+import juniar.nicolas.pokelens.core.domain.settings.LocaleController
+import juniar.nicolas.pokelens.core.domain.usecase.LogoutUseCase
+import juniar.nicolas.pokelens.core.testing.FakeAuthRepository
+import juniar.nicolas.pokelens.core.testing.FakeSettingsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+
+class SettingsViewModelTest : StringSpec({
+    val dispatcher = UnconfinedTestDispatcher()
+    beforeSpec { Dispatchers.setMain(dispatcher) }
+    afterSpec { Dispatchers.resetMain() }
+
+    "defaults to system theme and English" {
+        val settings = FakeSettingsRepository(languageTag = "en", themeMode = AppThemeMode.SYSTEM)
+        val viewModel = SettingsViewModel(
+            settings,
+            FakeAuthRepository(),
+            LocaleController {},
+            LogoutUseCase(FakeAuthRepository()),
+        )
+
+        viewModel.uiState.value.themeMode shouldBe AppThemeMode.SYSTEM
+        viewModel.uiState.value.language shouldBe AppLanguage.ENGLISH
+    }
+
+    "selecting language applies locale and updates state" {
+        val settings = FakeSettingsRepository()
+        val applied = mutableListOf<String>()
+        val viewModel = SettingsViewModel(
+            settings,
+            FakeAuthRepository(),
+            LocaleController { applied.add(it) },
+            LogoutUseCase(FakeAuthRepository()),
+        )
+
+        viewModel.onIntent(SettingsUiIntent.LanguageSelected(AppLanguage.INDONESIAN))
+
+        applied shouldBe listOf("id")
+        viewModel.uiState.value.language shouldBe AppLanguage.INDONESIAN
+    }
+
+    "selecting theme updates state" {
+        val settings = FakeSettingsRepository()
+        val viewModel = SettingsViewModel(
+            settings,
+            FakeAuthRepository(),
+            LocaleController {},
+            LogoutUseCase(FakeAuthRepository()),
+        )
+
+        viewModel.onIntent(SettingsUiIntent.ThemeSelected(AppThemeMode.DARK))
+
+        viewModel.uiState.value.themeMode shouldBe AppThemeMode.DARK
+    }
+
+    "logout clears user and emits NavigateLogin" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = SettingsViewModel(
+            FakeSettingsRepository(),
+            auth,
+            LocaleController {},
+            LogoutUseCase(auth),
+        )
+
+        viewModel.uiState.value.user?.name shouldBe "Nicolas"
+        viewModel.onIntent(SettingsUiIntent.LogoutClicked)
+
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe SettingsUiEffect.NavigateLogin
+            cancelAndIgnoreRemainingEvents()
+        }
+        viewModel.uiState.value.user shouldBe null
+    }
+
+    "language selection confirm saves tag and emits NavigateNext" {
+        val settings = FakeSettingsRepository(languageTag = null)
+        val applied = mutableListOf<String>()
+        val viewModel = LanguageSelectionViewModel(settings, LocaleController { applied.add(it) })
+
+        viewModel.onIntent(LanguageSelectionUiIntent.LanguageSelected(AppLanguage.INDONESIAN))
+        viewModel.onIntent(LanguageSelectionUiIntent.ConfirmClicked)
+
+        applied shouldBe listOf("id")
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe LanguageSelectionUiEffect.NavigateNext("id")
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+})

@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.feature.auth)
+    implementation(projects.feature.settings)
     implementation(projects.feature.pokemonlist)
     implementation(projects.feature.pokemondetail)
 

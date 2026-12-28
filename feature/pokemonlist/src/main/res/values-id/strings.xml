@@ -1,0 +1,13 @@
+<resources>
+    <string name="feature_pokemon_list_title">PokeLens</string>
+    <string name="feature_pokemon_favorites_title">Favorit</string>
+    <string name="feature_pokemon_add_favorite">Tambah ke favorit</string>
+    <string name="feature_pokemon_remove_favorite">Hapus dari favorit</string>
+    <string name="feature_pokemon_sprite">Gambar %1$s</string>
+    <string name="feature_pokemon_empty">Tidak ada Pokemon ditemukan</string>
+    <string name="feature_pokemon_refresh">Muat ulang</string>
+    <string name="feature_pokemon_end_of_list">Itu saja Pokemon untuk saat ini</string>
+    <string name="feature_pokemon_favorites_empty">Belum ada favorit. Ketuk bintang pada Pokemon mana pun.</string>
+    <string name="feature_pokemon_favorites_login_required">Login untuk melihat dan menyimpan Pokemon favoritmu.</string>
+    <string name="feature_pokemon_favorites_login_button">Login</string>
+</resources>

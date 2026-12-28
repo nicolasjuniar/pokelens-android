@@ -16,6 +16,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             add("implementation", libs.findBundle("paging").get())
             add("implementation", libs.findLibrary("coil-compose").get())
             add("implementation", libs.findLibrary("kotlinx-serialization-json").get())
+            add("implementation", libs.findLibrary("androidx-appcompat").get())
             add("testImplementation", project(":core:testing"))
         }
     }

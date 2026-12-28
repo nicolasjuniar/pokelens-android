@@ -15,6 +15,7 @@ import juniar.nicolas.pokelens.core.designsystem.component.LoadingIndicator
 
 @Composable
 fun SplashRoute(
+    onNavigateLanguageSelection: () -> Unit,
     onNavigateHome: () -> Unit,
     onNavigateLogin: () -> Unit,
     modifier: Modifier = Modifier,
@@ -25,6 +26,7 @@ fun SplashRoute(
         viewModel.checkSession()
         viewModel.uiEffect.collect { effect ->
             when (effect) {
+                SplashUiEffect.NavigateToLanguageSelection -> onNavigateLanguageSelection()
                 SplashUiEffect.NavigateHome -> onNavigateHome()
                 SplashUiEffect.NavigateLogin -> onNavigateLogin()
             }

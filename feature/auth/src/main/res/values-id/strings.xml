@@ -1,0 +1,20 @@
+<resources>
+    <string name="feature_auth_app_name">PokeLens</string>
+    <string name="feature_auth_login_title">Selamat datang kembali</string>
+    <string name="feature_auth_register_title">Buat akun</string>
+    <string name="feature_auth_username">Username</string>
+    <string name="feature_auth_password">Password</string>
+    <string name="feature_auth_name">Nama</string>
+    <string name="feature_auth_confirm_password">Konfirmasi password</string>
+    <string name="feature_auth_login_button">Login</string>
+    <string name="feature_auth_register_button">Daftar</string>
+    <string name="feature_auth_guest_button">Lanjut sebagai tamu</string>
+    <string name="feature_auth_go_to_register">Belum punya akun? Daftar</string>
+    <string name="feature_auth_go_to_login">Sudah punya akun? Login</string>
+    <string name="feature_auth_error_empty_name">Nama wajib diisi.</string>
+    <string name="feature_auth_error_empty_username">Username wajib diisi.</string>
+    <string name="feature_auth_error_password_short">Password minimal %1$d karakter.</string>
+    <string name="feature_auth_error_password_mismatch">Password tidak cocok.</string>
+    <string name="feature_auth_error_username_taken">Username sudah digunakan.</string>
+    <string name="feature_auth_error_invalid_credentials">Username atau password salah.</string>
+</resources>
