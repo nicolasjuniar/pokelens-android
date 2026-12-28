@@ -22,6 +22,7 @@ import juniar.nicolas.pokelens.core.model.PokemonId
 @Composable
 fun FavoritesRoute(
     onNavigateToDetail: (PokemonId) -> Unit,
+    onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: FavoritesViewModel = hiltViewModel()
@@ -35,6 +36,7 @@ fun FavoritesRoute(
             viewModel.uiEffect.collect { effect ->
                 when (effect) {
                     is FavoritesUiEffect.NavigateToDetail -> onNavigateToDetail(effect.id)
+                    FavoritesUiEffect.NavigateToLogin -> onNavigateToLogin()
                     is FavoritesUiEffect.ShowMessage -> {
                         snackbarHostState.showSnackbar(effect.error.format(context))
                     }

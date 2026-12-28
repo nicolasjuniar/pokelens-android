@@ -35,5 +35,6 @@ include(":core:data")
 include(":core:designsystem")
 include(":core:testing")
 
+include(":feature:auth")
 include(":feature:pokemonlist")
 include(":feature:pokemondetail")

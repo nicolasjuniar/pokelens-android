@@ -37,6 +37,7 @@ This setup is intentional portfolio material: it demonstrates that an Android de
 
 - **Architecture:** Clean Architecture · Multi-module · Repository pattern · MVI + UDF (`UiState` / `UiIntent` / `UiEffect`) · SOLID
 - **UI:** Jetpack Compose · Material 3 · Single Activity · Bottom Navigation · Navigation 3 · Coil · Edge-to-edge · **Design System** (`:core:designsystem`: `PokeLensTheme` light/dark, semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`LoadingIndicator`/`RetryMessage` atoms & molecules) with **Atomic Design** taxonomy; no "UIKit"
+- **Auth:** Room (`user` table, unique username, salted PBKDF2WithHmacSHA256 hash) · DataStore Preferences session · guest mode
 - **DI:** Hilt (KSP)
 - **Network:** Retrofit · OkHttp · `kotlinx.serialization`
 - **Persistence & Pagination:** Room (single source of truth) · Paging 3 + `RemoteMediator`
@@ -87,9 +88,11 @@ Status is updated as each feature is completed and verified.
 - [x] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Route, Screen, Kotest tests
 - [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
-- [x] Kover aggregation + coverage gate (≥25%; measured 93.2% — 357/383, 0% classes = 0)
+- [x] Kover aggregation + coverage gate (≥25%; measured 94.4% — 541/573, 0% classes = 0)
 - [x] `:core:designsystem` — `PokeLensTheme` (light/dark), semantic tokens, `ImageThumbnail`/`LoadingIndicator`/`RetryMessage`, `DataErrorUi`
 - [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests
+
+- [x] `:feature:auth` — Splash session check, Login (username/password + guest), Register (name/username/password/confirm), Profile (name + logout), Favorites login gate, PBKDF2 hashing + DataStore session + Room migration 1→2, Kotest tests
 
 ### Next
 - [ ] Room DAO in-memory test (Robolectric)

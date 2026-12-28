@@ -8,6 +8,7 @@ import juniar.nicolas.pokelens.core.common.DataError
 import juniar.nicolas.pokelens.core.domain.repository.PokemonRepository
 import juniar.nicolas.pokelens.core.domain.usecase.SetFavoriteUseCase
 import juniar.nicolas.pokelens.core.model.PokemonId
+import juniar.nicolas.pokelens.core.testing.FakeAuthRepository
 import juniar.nicolas.pokelens.core.testing.FakePokemonRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -24,7 +25,7 @@ class FavoritesViewModelTest : StringSpec({
     "shows only favorite Pokemon in uiState" {
         val repository = FakePokemonRepository()
         repository.setFavorite(PokemonId(25), true)
-        val viewModel = FavoritesViewModel(repository, SetFavoriteUseCase(repository))
+        val viewModel = FavoritesViewModel(repository, FakeAuthRepository(), SetFavoriteUseCase(repository))
 
         viewModel.uiState.test {
             awaitItem().items.map { it.id } shouldBe listOf(PokemonId(25))
@@ -35,7 +36,7 @@ class FavoritesViewModelTest : StringSpec({
     "removes favorite and emits NavigateToDetail on click" {
         val repository = FakePokemonRepository()
         repository.setFavorite(PokemonId(25), true)
-        val viewModel = FavoritesViewModel(repository, SetFavoriteUseCase(repository))
+        val viewModel = FavoritesViewModel(repository, FakeAuthRepository(), SetFavoriteUseCase(repository))
 
         viewModel.onIntent(FavoritesUiIntent.ToggleFavorite(PokemonId(25)))
 
@@ -56,7 +57,7 @@ class FavoritesViewModelTest : StringSpec({
             override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean): AppResult<Unit> =
                 AppResult.Failure(DataError.Network)
         }
-        val viewModel = FavoritesViewModel(repository, SetFavoriteUseCase(repository))
+        val viewModel = FavoritesViewModel(repository, FakeAuthRepository(), SetFavoriteUseCase(repository))
 
         viewModel.onIntent(FavoritesUiIntent.ToggleFavorite(PokemonId(25)))
 

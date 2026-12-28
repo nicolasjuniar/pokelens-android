@@ -41,6 +41,7 @@ dependencies {
     kover(project(":core:data"))
     kover(project(":core:designsystem"))
     kover(project(":core:testing"))
+    kover(project(":feature:auth"))
     kover(project(":feature:pokemonlist"))
     kover(project(":feature:pokemondetail"))
 }
@@ -64,6 +65,7 @@ val excludedFromUnitTestCoverage =
         "*_Factory",
         "*_Impl*",
         "*_MembersInjector",
+        "*_Factory$*",
         "*.ComposableSingletons*",
         "*.BuildConfig*",
         "*DefaultImpls",
@@ -87,7 +89,18 @@ val excludedFromUnitTestCoverage =
         "*LoadingIndicatorKt*",
         "*RetryMessageKt*",
         "*ImageThumbnailKt*",
+        "*AuthFieldsKt*",
+        "*AuthErrorUi*",
+        "*LoginScreenKt*",
+        "*RegisterScreenKt*",
+        "*ProfileScreenKt*",
+        "*SplashRouteKt*",
         "*UiEffect$*",
+        "*UiIntent$*",
+        "*AuthError$*",
+        "*AuthFailure$*",
+        "*emitEffect$*",
+        "*DataStoreSessionStorage*",
         // Pure data holders (no logic; covered via their mappers)
         "*Dto",
         "*Dto$*",

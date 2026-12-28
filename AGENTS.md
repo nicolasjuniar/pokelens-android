@@ -34,9 +34,10 @@ Dependency rule: **inner layers never know about outer layers** (`feature` → `
 :core:database           Room DB, Entities, DAOs, TypeConverters, Hilt module
 :core:data               Repository implementations, RemoteMediator, error mapping, @Binds
 :core:designsystem       Generic domain-agnostic Design System: PokeLensTheme, tokens, atoms/molecules, DataErrorUi
-:core:testing            FakePokemonRepository, TestDispatcherProvider, sample fixtures
+:core:testing            FakePokemonRepository, FakeAuthRepository, FakeSessionStorage, fixtures
+:feature:auth            Splash, Login, Register, Profile (Room + DataStore + PBKDF2)
 :feature:pokemonlist     Reference feature (Paging 3 list + favorites + bottom nav tabs)
-:feature:pokemondetail   Detail screen (PokeAPI detail, favorite, stats/abilities; mirrors list feature)
+:feature:pokemondetail   Detail screen (PokeAPI detail, favorite, stats/abilities)
 :build-logic             Gradle convention plugins (see §6)
 ```
 
@@ -129,7 +130,7 @@ sealed interface XxxUiEffect {
   - At least one Compose UI test per key screen
 - **Kover** root merges all modules (`kover(project(":..."))`). `tasks.named("check")` explicitly depends on `:koverVerify`, `:koverHtmlReport`, `:koverXmlReport` (root has no AGP plugin).
 - **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`, rationale in §11): generated (`*Dagger*`, `*Hilt*`, `*.hilt.*`, `*.dagger.*`, `*hilt_aggregated_deps*`, `*_Factory`, `*_Impl*`, `*_MembersInjector`, `*.ComposableSingletons*`, `*DefaultImpls`), Android/Compose/DI glue (`*Activity`, `*Application`, `*AppKt*`, `*RouteKt*`, `*ScreenKt*`, `*RowKt*`, `*.di.*`, `*Module`, `*DataErrorUi*`), pure data holders (`*Dto*`, `*Entity*`, `*PokemonSummary`, `juniar.nicolas.pokelens.core.domain.repository.PokemonRepository`, `*DataError$*`), and 1-line PagingData bridging lambdas (`*observePagedPokemon$2$1`, `*pokemonPagingData$1$1`).
-- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 93.2% — 357/383 lines, 0% classes = 0 after `:feature:pokemondetail`). Raise gradually as tests are added.
+- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 94.4% — 541/573 lines, 0% classes = 0 after auth). Raise gradually as tests are added.
 - **Mandatory unit tests:** every non-excluded class touched must have tests following `skills/android-testing/references/unit-test-recipes.md` (mappers, UseCases, ViewModel intents/effects, repository error mapping).
 - **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user. If `excludedFromUnitTestCoverage` changed, force fresh reports with `./gradlew :koverHtmlReport :koverXmlReport --rerun-tasks -q` (Kover can leave HTML `UP-TO-DATE` with stale numbers).
 - **CI (GitHub Actions):** `./gradlew check` + upload `build/reports/kover/html/` as artifact.
@@ -177,11 +178,13 @@ If a feature exceeds 3 build cycles, update `references/feature-template.md` or 
 | Pagination | **Paging 3 + `RemoteMediator`**, Room as SSOT, manual `nextOffset` in `page_meta` |
 | Hilt + multi-module nav | Hilt wiring in `:app`; `rememberViewModelStoreNavEntryDecorator()` for per-entry ViewModels |
 | Serialization | `kotlinx.serialization` via Retrofit converter |
+| Auth storage | Room `user` table (name, unique username, salted PBKDF2 password hash) + DataStore Preferences session (`pokelens_session`); Room DB migration 1→2 preserves existing data |
+| Auth flow | Splash checks session → Home or Login; Login has "Continue as guest"; Favorites & Profile gate login; Profile shows name/username + Logout clears session |
 | UI ownership | Agent decides UI; user specifies feature name only and reviews architecture |
 | Git policy | Owner reviews and creates commits; **never push** from an agent |
 
 ### Current state
-`:core:*` + `:core:designsystem` + `:feature:pokemonlist` + `:feature:pokemondetail` implemented (Paging 3 list, favorites tab, bottom navigation, PokeAPI detail screen with theme tokens). Next: Compose UI tests, Room DAO in-memory test, `docs/architecture.md`, screenshots. Update `README.md → Progress` whenever a feature is completed.
+All core + design system + `:feature:pokemonlist`, `:feature:pokemondetail`, `:feature:auth` implemented (Room+DataStore+PBKDF2 auth, guest mode, Profile/logout, bottom nav, Paging 3 list, favorites gating). Next: Compose UI tests, Room DAO in-memory test, `docs/architecture.md`, screenshots. Update `README.md → Progress` whenever a feature is completed.
 
 ---
 

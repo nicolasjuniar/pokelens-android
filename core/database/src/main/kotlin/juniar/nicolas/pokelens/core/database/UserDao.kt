@@ -1,0 +1,18 @@
+package juniar.nicolas.pokelens.core.database
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.Query
+import juniar.nicolas.pokelens.core.database.model.UserEntity
+
+@Dao
+interface UserDao {
+    @Query("SELECT * FROM user WHERE username = :username LIMIT 1")
+    suspend fun getByUsername(username: String): UserEntity?
+
+    @Query("SELECT * FROM user WHERE id = :id LIMIT 1")
+    suspend fun getById(id: Int): UserEntity?
+
+    @Insert
+    suspend fun insert(user: UserEntity): Long
+}

@@ -2,7 +2,9 @@ package juniar.nicolas.pokelens.core.database.di
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.migration.Migration
 import androidx.room.withTransaction
+import androidx.sqlite.db.SupportSQLiteDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -13,12 +15,29 @@ import juniar.nicolas.pokelens.core.database.FavoriteDao
 import juniar.nicolas.pokelens.core.database.PageMetaDao
 import juniar.nicolas.pokelens.core.database.PokeLensDatabase
 import juniar.nicolas.pokelens.core.database.PokemonDao
+import juniar.nicolas.pokelens.core.database.UserDao
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
     private const val DATABASE_NAME = "pokelens.db"
+
+    private val MIGRATION_1_2 = object : Migration(1, 2) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "CREATE TABLE IF NOT EXISTS `user` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`name` TEXT NOT NULL, " +
+                    "`username` TEXT NOT NULL, " +
+                    "`password_salt` TEXT NOT NULL, " +
+                    "`password_hash` TEXT NOT NULL)",
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_user_username` ON `user` (`username`)",
+            )
+        }
+    }
 
     @Provides
     @Singleton
@@ -27,7 +46,9 @@ object DatabaseModule {
             context,
             PokeLensDatabase::class.java,
             DATABASE_NAME,
-        ).build()
+        )
+            .addMigrations(MIGRATION_1_2)
+            .build()
 
     @Provides
     fun provideTransactionRunner(database: PokeLensDatabase): TransactionRunner =
@@ -41,4 +62,7 @@ object DatabaseModule {
 
     @Provides
     fun providePageMetaDao(database: PokeLensDatabase): PageMetaDao = database.pageMetaDao()
+
+    @Provides
+    fun provideUserDao(database: PokeLensDatabase): UserDao = database.userDao()
 }

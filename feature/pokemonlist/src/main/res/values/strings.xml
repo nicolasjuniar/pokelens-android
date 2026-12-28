@@ -8,4 +8,6 @@
     <string name="feature_pokemon_refresh">Refresh</string>
     <string name="feature_pokemon_end_of_list">That\'s all Pokemon for now</string>
     <string name="feature_pokemon_favorites_empty">No favorites yet. Tap the star on any Pokemon.</string>
+    <string name="feature_pokemon_favorites_login_required">Login to view and save your favorite Pokemon.</string>
+    <string name="feature_pokemon_favorites_login_button">Login</string>
 </resources>
