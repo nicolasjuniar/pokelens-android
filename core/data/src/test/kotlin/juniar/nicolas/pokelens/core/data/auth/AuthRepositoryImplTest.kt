@@ -32,6 +32,12 @@ private class FakeUserDao : UserDao {
             users[entry.key] = entry.value.copy(passwordSalt = salt, passwordHash = hash)
         }
     }
+
+    override suspend fun updateProfileImage(id: Int, path: String?) {
+        users.entries.firstOrNull { it.value.id == id }?.let { entry ->
+            users[entry.key] = entry.value.copy(profileImagePath = path)
+        }
+    }
 }
 
 class AuthRepositoryImplTest : StringSpec({
@@ -92,6 +98,17 @@ class AuthRepositoryImplTest : StringSpec({
         repository.login("juniar", "newsecret123").shouldBeInstanceOf<AuthResult.Success<*>>()
         repository.login("juniar", "secret123") shouldBe
             AuthResult.Failure(AuthFailure.Validation(AuthError.InvalidCredentials))
+    }
+
+    "updateProfileImage persists relative file name on current user" {
+        val (repository, extra) = create()
+        val (dao, _) = extra
+        repository.register("Nicolas", "juniar", "secret123")
+
+        repository.updateProfileImage("user_1.jpg").shouldBeInstanceOf<AuthResult.Success<*>>()
+
+        dao.getByUsername("juniar")?.profileImagePath shouldBe "user_1.jpg"
+        repository.observeCurrentUser().first()?.profileImagePath shouldBe "user_1.jpg"
     }
 
     "logout clears session and observeCurrentUser follows it" {

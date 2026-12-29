@@ -1,12 +1,17 @@
 package juniar.nicolas.pokelens.feature.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -17,10 +22,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import juniar.nicolas.pokelens.core.common.AppLanguage
 import juniar.nicolas.pokelens.core.common.AppThemeMode
+import androidx.compose.foundation.background
+import juniar.nicolas.pokelens.core.designsystem.component.ImageThumbnail
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,6 +82,24 @@ fun SettingsScreen(
                     Text(text = stringResource(R.string.feature_settings_login_button))
                 }
             } else {
+                ImageThumbnail(
+                    imageUrl = state.profileImageUrl,
+                    contentDescription = stringResource(R.string.feature_settings_profile_photo),
+                    modifier = Modifier
+                        .size(Spacing.xxl * 3)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surfaceVariant),
+                )
+                Spacer(modifier = Modifier.height(Spacing.md))
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    OutlinedButton(onClick = { onIntent(SettingsUiIntent.CameraRequested) }) {
+                        Text(text = stringResource(R.string.feature_settings_take_photo))
+                    }
+                    OutlinedButton(onClick = { onIntent(SettingsUiIntent.GalleryRequested) }) {
+                        Text(text = stringResource(R.string.feature_settings_pick_gallery))
+                    }
+                }
+                Spacer(modifier = Modifier.height(Spacing.md))
                 Text(
                     text = user.name,
                     style = MaterialTheme.typography.titleMedium,

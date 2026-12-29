@@ -109,6 +109,7 @@ val excludedFromUnitTestCoverage =
         "*AuthFailure$*",
         "*emitEffect$*",
         "*DataStoreSessionStorage*",
+        "*InternalProfileImageStorage*",
         // Pure data holders (no logic; covered via their mappers)
         "*Dto",
         "*Dto$*",

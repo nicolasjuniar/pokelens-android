@@ -18,4 +18,6 @@ data class UserEntity(
     val passwordSalt: String,
     @ColumnInfo(name = "password_hash")
     val passwordHash: String,
+    @ColumnInfo(name = "profile_image_path")
+    val profileImagePath: String? = null,
 )

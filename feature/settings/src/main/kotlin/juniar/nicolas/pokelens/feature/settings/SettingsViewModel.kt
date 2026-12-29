@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import juniar.nicolas.pokelens.core.common.AppLanguage
 import juniar.nicolas.pokelens.core.common.AppThemeMode
+import juniar.nicolas.pokelens.core.domain.auth.AuthResult
+import juniar.nicolas.pokelens.core.domain.profile.ProfileImageStorage
 import juniar.nicolas.pokelens.core.domain.repository.AuthRepository
 import juniar.nicolas.pokelens.core.domain.repository.SettingsRepository
 import juniar.nicolas.pokelens.core.domain.settings.LocaleController
@@ -22,7 +24,8 @@ import javax.inject.Inject
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
-    authRepository: AuthRepository,
+    private val authRepository: AuthRepository,
+    private val profileImageStorage: ProfileImageStorage,
     private val localeController: LocaleController,
     private val logoutUseCase: LogoutUseCase,
 ) : ViewModel() {
@@ -36,6 +39,7 @@ class SettingsViewModel @Inject constructor(
             language = AppLanguage.fromTag(languageTag) ?: AppLanguage.ENGLISH,
             themeMode = themeMode,
             user = user,
+            profileImageUrl = profileImageStorage.resolve(user?.profileImagePath),
         )
     }.stateIn(
         scope = viewModelScope,
@@ -58,6 +62,42 @@ class SettingsViewModel @Inject constructor(
                 )
             }
             SettingsUiIntent.LogoutClicked -> logout()
+            SettingsUiIntent.CameraRequested -> requestCamera()
+            SettingsUiIntent.GalleryRequested -> {
+                if (uiState.value.user == null) emitEffect(SettingsUiEffect.NavigateLogin)
+                else emitEffect(SettingsUiEffect.LaunchGallery)
+            }
+            is SettingsUiIntent.CameraPhotoSaved -> saveCameraPhoto(intent.absolutePath)
+            is SettingsUiIntent.GalleryImagePicked -> saveGalleryImage(intent.uri)
+        }
+    }
+
+    private fun requestCamera() {
+        val user = uiState.value.user ?: return emitEffect(SettingsUiEffect.NavigateLogin)
+        val path = profileImageStorage.prepareCameraFile(user.id)
+        emitEffect(SettingsUiEffect.LaunchCameraFile(path))
+    }
+
+    private fun saveCameraPhoto(absolutePath: String) {
+        val user = uiState.value.user ?: return
+        viewModelScope.launch {
+            val fileName = profileImageStorage.commitCameraFile(user.id, absolutePath)
+            updateProfileImage(fileName)
+        }
+    }
+
+    private fun saveGalleryImage(uri: String) {
+        val user = uiState.value.user ?: return
+        viewModelScope.launch {
+            val fileName = profileImageStorage.saveGalleryImage(user.id, uri)
+            updateProfileImage(fileName)
+        }
+    }
+
+    private suspend fun updateProfileImage(fileName: String) {
+        when (val result = authRepository.updateProfileImage(fileName)) {
+            is AuthResult.Success -> Unit
+            is AuthResult.Failure -> emitEffect(SettingsUiEffect.ShowProfilePhotoError)
         }
     }
 

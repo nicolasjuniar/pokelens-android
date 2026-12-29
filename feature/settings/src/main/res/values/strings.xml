@@ -18,4 +18,9 @@
     <string name="feature_settings_new_password">New password</string>
     <string name="feature_settings_confirm_new_password">Confirm new password</string>
     <string name="feature_settings_password_changed">Password changed successfully.</string>
+    <string name="feature_settings_profile_photo">Profile photo</string>
+    <string name="feature_settings_take_photo">Take photo</string>
+    <string name="feature_settings_pick_gallery">Choose from gallery</string>
+    <string name="feature_settings_camera_permission">Camera permission is required to take a photo.</string>
+    <string name="feature_settings_photo_error">Could not save profile photo.</string>
 </resources>

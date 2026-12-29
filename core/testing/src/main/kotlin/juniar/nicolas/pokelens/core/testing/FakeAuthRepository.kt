@@ -72,10 +72,25 @@ open class FakeAuthRepository(
         return AuthResult.Success(Unit)
     }
 
+    var profileImagePath: String? = null
+        set(value) {
+            field = value
+            profileImageFlow.value = value
+        }
+    private val profileImageFlow = MutableStateFlow<String?>(null)
+
+    override suspend fun updateProfileImage(fileName: String?): AuthResult<Unit> {
+        profileImagePath = fileName
+        return AuthResult.Success(Unit)
+    }
+
     override fun observeCurrentUser(): Flow<AuthUser?> =
-        sessionStorage.observeSessionUserId().map { id ->
+        kotlinx.coroutines.flow.combine(
+            sessionStorage.observeSessionUserId(),
+            profileImageFlow,
+        ) { id, path ->
             users.entries.firstOrNull { it.value.first == id }?.let { (username, entry) ->
-                AuthUser(entry.first, entry.second, username)
+                AuthUser(entry.first, entry.second, username, path)
             }
         }
 }

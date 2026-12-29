@@ -11,6 +11,7 @@ import juniar.nicolas.pokelens.core.domain.settings.LocaleController
 import juniar.nicolas.pokelens.core.domain.usecase.ChangePasswordUseCase
 import juniar.nicolas.pokelens.core.domain.usecase.LogoutUseCase
 import juniar.nicolas.pokelens.core.testing.FakeAuthRepository
+import juniar.nicolas.pokelens.core.testing.FakeProfileImageStorage
 import juniar.nicolas.pokelens.core.testing.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,6 +28,7 @@ class SettingsViewModelTest : StringSpec({
         val viewModel = SettingsViewModel(
             settings,
             FakeAuthRepository(),
+            FakeProfileImageStorage(),
             LocaleController {},
             LogoutUseCase(FakeAuthRepository()),
         )
@@ -41,6 +43,7 @@ class SettingsViewModelTest : StringSpec({
         val viewModel = SettingsViewModel(
             settings,
             FakeAuthRepository(),
+            FakeProfileImageStorage(),
             LocaleController { applied.add(it) },
             LogoutUseCase(FakeAuthRepository()),
         )
@@ -56,6 +59,7 @@ class SettingsViewModelTest : StringSpec({
         val viewModel = SettingsViewModel(
             settings,
             FakeAuthRepository(),
+            FakeProfileImageStorage(),
             LocaleController {},
             LogoutUseCase(FakeAuthRepository()),
         )
@@ -71,6 +75,7 @@ class SettingsViewModelTest : StringSpec({
         val viewModel = SettingsViewModel(
             FakeSettingsRepository(),
             auth,
+            FakeProfileImageStorage(),
             LocaleController {},
             LogoutUseCase(auth),
         )
@@ -121,6 +126,7 @@ class SettingsViewModelTest : StringSpec({
         val viewModel = SettingsViewModel(
             FakeSettingsRepository(),
             auth,
+            FakeProfileImageStorage(),
             LocaleController {},
             LogoutUseCase(auth),
         )
@@ -130,6 +136,60 @@ class SettingsViewModelTest : StringSpec({
             awaitItem() shouldBe SettingsUiEffect.NavigateChangePassword
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    "camera request emits LaunchCameraFile only when logged in" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = SettingsViewModel(
+            FakeSettingsRepository(),
+            auth,
+            FakeProfileImageStorage(),
+            LocaleController {},
+            LogoutUseCase(auth),
+        )
+
+        viewModel.onIntent(SettingsUiIntent.CameraRequested)
+
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe SettingsUiEffect.LaunchCameraFile("/tmp/camera_1.jpg")
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    "gallery image updates profile image path and resolved URL" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = SettingsViewModel(
+            FakeSettingsRepository(),
+            auth,
+            FakeProfileImageStorage(),
+            LocaleController {},
+            LogoutUseCase(auth),
+        )
+
+        viewModel.onIntent(SettingsUiIntent.GalleryImagePicked("content://gallery/1"))
+
+        dispatcher.scheduler.advanceUntilIdle()
+        viewModel.uiState.value.profileImageUrl shouldBe "/files/profile/user_1.jpg"
+        auth.profileImagePath shouldBe "user_1.jpg"
+    }
+
+    "camera photo saved commits file and updates profile image" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = SettingsViewModel(
+            FakeSettingsRepository(),
+            auth,
+            FakeProfileImageStorage(),
+            LocaleController {},
+            LogoutUseCase(auth),
+        )
+
+        viewModel.onIntent(SettingsUiIntent.CameraPhotoSaved("/tmp/camera_1.jpg"))
+
+        dispatcher.scheduler.advanceUntilIdle()
+        auth.profileImagePath shouldBe "user_1.jpg"
     }
 
     "language selection confirm saves tag and emits NavigateNext" {

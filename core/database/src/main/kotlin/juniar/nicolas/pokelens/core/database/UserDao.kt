@@ -20,4 +20,7 @@ interface UserDao {
         "UPDATE user SET password_salt = :salt, password_hash = :hash WHERE id = :id",
     )
     suspend fun updatePassword(id: Int, salt: String, hash: String)
+
+    @Query("UPDATE user SET profile_image_path = :path WHERE id = :id")
+    suspend fun updateProfileImage(id: Int, path: String?)
 }

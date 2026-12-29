@@ -102,6 +102,15 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun updateProfileImage(fileName: String?): AuthResult<Unit> =
+        withContext(dispatchers.io) {
+            val userId = sessionStorage.observeSessionUserId().first()
+                ?: return@withContext AuthResult.Failure(
+                    AuthFailure.Validation(AuthError.InvalidCredentials),
+                )
+            authCall { userDao.updateProfileImage(userId, fileName) }
+        }
+
     override fun observeCurrentUser(): Flow<AuthUser?> =
         sessionStorage.observeSessionUserId().map { id ->
             id?.let { userDao.getById(it) }?.toAuthUser()
@@ -122,5 +131,10 @@ class AuthRepositoryImpl @Inject constructor(
         return diff == 0
     }
 
-    private fun UserEntity.toAuthUser() = AuthUser(id = id, name = name, username = username)
+    private fun UserEntity.toAuthUser() = AuthUser(
+        id = id,
+        name = name,
+        username = username,
+        profileImagePath = profileImagePath,
+    )
 }

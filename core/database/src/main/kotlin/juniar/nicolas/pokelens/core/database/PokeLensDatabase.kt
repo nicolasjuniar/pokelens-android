@@ -15,7 +15,7 @@ import juniar.nicolas.pokelens.core.database.model.UserEntity
         PageMetaEntity::class,
         UserEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(RoomConverters::class)

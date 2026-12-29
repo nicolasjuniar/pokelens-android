@@ -18,4 +18,9 @@
     <string name="feature_settings_new_password">Password baru</string>
     <string name="feature_settings_confirm_new_password">Konfirmasi password baru</string>
     <string name="feature_settings_password_changed">Password berhasil diubah.</string>
+    <string name="feature_settings_profile_photo">Foto profil</string>
+    <string name="feature_settings_take_photo">Ambil foto</string>
+    <string name="feature_settings_pick_gallery">Pilih dari galeri</string>
+    <string name="feature_settings_camera_permission">Izin kamera diperlukan untuk mengambil foto.</string>
+    <string name="feature_settings_photo_error">Gagal menyimpan foto profil.</string>
 </resources>
