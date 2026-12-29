@@ -89,11 +89,11 @@ Status is updated as each feature is completed and verified.
 - [x] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Route, Screen, Kotest tests
 - [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
-- [x] Kover aggregation + coverage gate (≥25%; measured 93.8% — 652/695, 0% classes = 0)
+- [x] Kover aggregation + coverage gate (≥25%; measured 93.9% — 666/709, 0% classes = 0)
 - [x] `:core:designsystem` — `PokeLensTheme` (light/dark), semantic tokens, `ImageThumbnail`/`LoadingIndicator`/`RetryMessage`, `DataErrorUi`
 - [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests
 
-- [x] `:feature:auth` — Splash session check, Login (username/password + guest), Register (name/username/password/confirm), Favorites login gate, PBKDF2 hashing + DataStore session + Room migration 1→2, Kotest tests
+- [x] `:feature:auth` — Splash first-run language gate, Login (username/password + guest), Register (name/username/password/confirm), lazy login gate on favorites & change password, PBKDF2 hashing + DataStore session + Room migration 1→2, Kotest tests
 - [x] `:feature:settings` — LanguageSelection first-run gate, Settings tab (language EN/ID, theme System/Light/Dark, change password, account + logout), DataStore settings + `LocaleController` (`LocaleManager`/`attachBaseContext`), i18n across all modules, Kotest tests
 
 ### Next

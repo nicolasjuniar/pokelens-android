@@ -23,7 +23,7 @@ class AuthViewModelTest : StringSpec({
     fun repository(): AuthRepository = FakeAuthRepository()
 
     "splash routes to language selection when language not chosen" {
-        val viewModel = SplashViewModel(repository(), FakeSettingsRepository(languageTag = null))
+        val viewModel = SplashViewModel(FakeSettingsRepository(languageTag = null))
         viewModel.checkSession()
 
         viewModel.uiEffect.test {
@@ -32,20 +32,8 @@ class AuthViewModelTest : StringSpec({
         }
     }
 
-    "splash routes to login when language chosen but no session" {
-        val viewModel = SplashViewModel(repository(), FakeSettingsRepository(languageTag = "en"))
-        viewModel.checkSession()
-
-        viewModel.uiEffect.test {
-            awaitItem() shouldBe SplashUiEffect.NavigateLogin
-            cancelAndIgnoreRemainingEvents()
-        }
-    }
-
-    "splash routes to home when language chosen and session exists" {
-        val repository = repository()
-        kotlinx.coroutines.runBlocking { repository.register("Nicolas", "juniar", "secret123") }
-        val viewModel = SplashViewModel(repository, FakeSettingsRepository(languageTag = "en"))
+    "splash always routes to home once language is chosen, even for guests" {
+        val viewModel = SplashViewModel(FakeSettingsRepository(languageTag = "en"))
         viewModel.checkSession()
 
         viewModel.uiEffect.test {

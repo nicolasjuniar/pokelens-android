@@ -120,7 +120,6 @@ fun PokeLensApp() {
                                     replaceWith(PokeLensDestination.LanguageSelection)
                                 },
                                 onNavigateHome = { replaceWith(PokeLensDestination.PokemonList) },
-                                onNavigateLogin = { replaceWith(PokeLensDestination.Login) },
                             )
                         }
                         is PokeLensDestination.LanguageSelection -> NavEntry(key) {
@@ -146,6 +145,7 @@ fun PokeLensApp() {
                                 onNavigateToDetail = { id: PokemonId ->
                                     backStack.add(PokeLensDestination.PokemonDetail(id.value))
                                 },
+                                onNavigateToLogin = { replaceWith(PokeLensDestination.Login) },
                             )
                         }
                         is PokeLensDestination.Favorites -> NavEntry(key) {
@@ -173,6 +173,7 @@ fun PokeLensApp() {
                             PokemonDetailRoute(
                                 id = PokemonId(key.id),
                                 onNavigateBack = { backStack.removeLastOrNull() },
+                                onNavigateToLogin = { replaceWith(PokeLensDestination.Login) },
                             )
                         }
                         else -> NavEntry(key) {

@@ -51,5 +51,6 @@ sealed interface PokemonDetailUiIntent {
 
 sealed interface PokemonDetailUiEffect {
     data object NavigateBack : PokemonDetailUiEffect
+    data object NavigateToLogin : PokemonDetailUiEffect
     data class ShowMessage(val error: DataError) : PokemonDetailUiEffect
 }

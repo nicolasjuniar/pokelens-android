@@ -39,6 +39,7 @@ sealed interface PokemonListUiIntent {
 /** One-shot side effects; consumed once in `...Route`, never stored in `UiState`. */
 sealed interface PokemonListUiEffect {
     data object RefreshPaging : PokemonListUiEffect
+    data object NavigateToLogin : PokemonListUiEffect
     data class NavigateToDetail(val id: PokemonId) : PokemonListUiEffect
     data class ShowMessage(val error: DataError) : PokemonListUiEffect
 }

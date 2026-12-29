@@ -23,6 +23,7 @@ import juniar.nicolas.pokelens.core.model.PokemonId
 fun PokemonDetailRoute(
     id: PokemonId,
     onNavigateBack: () -> Unit,
+    onNavigateToLogin: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: PokemonDetailViewModel = hiltViewModel()
@@ -40,6 +41,7 @@ fun PokemonDetailRoute(
             viewModel.uiEffect.collect { effect ->
                 when (effect) {
                     PokemonDetailUiEffect.NavigateBack -> onNavigateBack()
+                    PokemonDetailUiEffect.NavigateToLogin -> onNavigateToLogin()
                     is PokemonDetailUiEffect.ShowMessage -> {
                         snackbarHostState.showSnackbar(effect.error.format(context))
                     }

@@ -115,12 +115,14 @@ class SettingsViewModelTest : StringSpec({
         viewModel.uiState.value.error shouldBe AuthFailure.Validation(AuthError.CurrentPasswordWrong)
     }
 
-    "settings emits NavigateChangePassword" {
+    "settings emits NavigateChangePassword only when logged in" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
         val viewModel = SettingsViewModel(
             FakeSettingsRepository(),
-            FakeAuthRepository(),
+            auth,
             LocaleController {},
-            LogoutUseCase(FakeAuthRepository()),
+            LogoutUseCase(auth),
         )
         viewModel.onIntent(SettingsUiIntent.ChangePasswordClicked)
 

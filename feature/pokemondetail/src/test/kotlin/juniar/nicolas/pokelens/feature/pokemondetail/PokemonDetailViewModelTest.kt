@@ -8,6 +8,7 @@ import juniar.nicolas.pokelens.core.common.AppResult
 import juniar.nicolas.pokelens.core.common.DataError
 import juniar.nicolas.pokelens.core.domain.usecase.SetFavoriteUseCase
 import juniar.nicolas.pokelens.core.model.PokemonId
+import juniar.nicolas.pokelens.core.testing.FakeAuthRepository
 import juniar.nicolas.pokelens.core.testing.FakePokemonRepository
 import juniar.nicolas.pokelens.core.testing.samplePikachu
 import kotlinx.coroutines.Dispatchers
@@ -20,8 +21,10 @@ class PokemonDetailViewModelTest : StringSpec({
     beforeSpec { Dispatchers.setMain(dispatcher) }
     afterSpec { Dispatchers.resetMain() }
 
-    fun create(repository: FakePokemonRepository = FakePokemonRepository()) =
-        PokemonDetailViewModel(repository, SetFavoriteUseCase(repository))
+    fun create(
+        repository: FakePokemonRepository = FakePokemonRepository(),
+        auth: FakeAuthRepository = FakeAuthRepository(),
+    ) = PokemonDetailViewModel(repository, auth, SetFavoriteUseCase(repository))
 
     "maps domain Pokemon to UI model" {
         val ui = PokemonDetailUiModel.fromDomain(samplePikachu)
@@ -55,13 +58,26 @@ class PokemonDetailViewModelTest : StringSpec({
             override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean): AppResult<Unit> =
                 AppResult.Failure(DataError.Network)
         }
-        val viewModel = create(failingRepository)
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = create(failingRepository, auth)
         viewModel.onIntent(PokemonDetailUiIntent.Load(PokemonId(25)))
 
         viewModel.onIntent(PokemonDetailUiIntent.ToggleFavorite)
 
         viewModel.uiEffect.test {
             awaitItem() shouldBe PokemonDetailUiEffect.ShowMessage(DataError.Network)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    "guest toggling favorite is routed to login" {
+        val viewModel = create()
+        viewModel.onIntent(PokemonDetailUiIntent.Load(PokemonId(25)))
+        viewModel.onIntent(PokemonDetailUiIntent.ToggleFavorite)
+
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe PokemonDetailUiEffect.NavigateToLogin
             cancelAndIgnoreRemainingEvents()
         }
     }

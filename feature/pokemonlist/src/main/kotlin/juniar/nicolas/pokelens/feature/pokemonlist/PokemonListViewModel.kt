@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.map as mapPagingData
 import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
+import juniar.nicolas.pokelens.core.domain.repository.AuthRepository
 import juniar.nicolas.pokelens.core.domain.repository.PokemonRepository
 import juniar.nicolas.pokelens.core.domain.usecase.SetFavoriteUseCase
 import juniar.nicolas.pokelens.core.model.PokemonId
@@ -23,8 +24,16 @@ import javax.inject.Inject
 @HiltViewModel
 class PokemonListViewModel @Inject constructor(
     repository: PokemonRepository,
+    authRepository: AuthRepository,
     private val setFavoriteUseCase: SetFavoriteUseCase,
 ) : ViewModel() {
+
+    private val isLoggedIn = authRepository.observeCurrentUser().map { it != null }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.Eagerly,
+            initialValue = false,
+        )
 
     val uiState: StateFlow<PokemonListUiState> = repository.observeFavoriteIds()
         .map { ids -> PokemonListUiState(favoriteIds = ids.toSet()) }
@@ -53,6 +62,10 @@ class PokemonListViewModel @Inject constructor(
     }
 
     private fun toggleFavorite(id: PokemonId) {
+        if (!isLoggedIn.value) {
+            emitEffect(PokemonListUiEffect.NavigateToLogin)
+            return
+        }
         val currentlyFavorite = uiState.value.favoriteIds.contains(id)
         viewModelScope.launch {
             setFavoriteUseCase(id, !currentlyFavorite).onFailure { error ->
