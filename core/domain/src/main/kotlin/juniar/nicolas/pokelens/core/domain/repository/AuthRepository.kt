@@ -8,5 +8,6 @@ interface AuthRepository {
     suspend fun register(name: String, username: String, password: String): AuthResult<AuthUser>
     suspend fun login(username: String, password: String): AuthResult<AuthUser>
     suspend fun logout()
+    suspend fun changePassword(currentPassword: String, newPassword: String): AuthResult<Unit>
     fun observeCurrentUser(): Flow<AuthUser?>
 }

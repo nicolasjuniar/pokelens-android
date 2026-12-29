@@ -30,6 +30,7 @@ import juniar.nicolas.pokelens.feature.auth.SplashRoute
 import juniar.nicolas.pokelens.feature.pokemondetail.PokemonDetailRoute
 import juniar.nicolas.pokelens.feature.pokemonlist.FavoritesRoute
 import juniar.nicolas.pokelens.feature.pokemonlist.PokemonListRoute
+import juniar.nicolas.pokelens.feature.settings.ChangePasswordRoute
 import juniar.nicolas.pokelens.feature.settings.LanguageSelectionRoute
 import juniar.nicolas.pokelens.feature.settings.SettingsRoute
 import kotlinx.serialization.Serializable
@@ -56,6 +57,9 @@ sealed interface PokeLensDestination : NavKey {
 
     @Serializable
     data object Settings : PokeLensDestination
+
+    @Serializable
+    data object ChangePassword : PokeLensDestination
 
     @Serializable
     data class PokemonDetail(val id: Int) : PokeLensDestination
@@ -155,6 +159,14 @@ fun PokeLensApp() {
                         is PokeLensDestination.Settings -> NavEntry(key) {
                             SettingsRoute(
                                 onNavigateLogin = { replaceWith(PokeLensDestination.Login) },
+                                onNavigateChangePassword = {
+                                    backStack.add(PokeLensDestination.ChangePassword)
+                                },
+                            )
+                        }
+                        is PokeLensDestination.ChangePassword -> NavEntry(key) {
+                            ChangePasswordRoute(
+                                onNavigateBack = { backStack.removeLastOrNull() },
                             )
                         }
                         is PokeLensDestination.PokemonDetail -> NavEntry(key) {

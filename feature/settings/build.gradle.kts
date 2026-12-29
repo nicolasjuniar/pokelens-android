@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "juniar.nicolas.pokelens.feature.settings"
 }
+
+dependencies {
+    implementation(projects.feature.auth)
+}

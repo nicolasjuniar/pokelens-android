@@ -15,4 +15,9 @@ interface UserDao {
 
     @Insert
     suspend fun insert(user: UserEntity): Long
+
+    @Query(
+        "UPDATE user SET password_salt = :salt, password_hash = :hash WHERE id = :id",
+    )
+    suspend fun updatePassword(id: Int, salt: String, hash: String)
 }

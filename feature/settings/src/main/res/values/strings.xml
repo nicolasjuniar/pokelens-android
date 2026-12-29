@@ -12,4 +12,10 @@
     <string name="feature_settings_signed_in_as">Signed in as %1$s</string>
     <string name="feature_language_title">Choose your language</string>
     <string name="feature_language_continue">Continue</string>
+    <string name="feature_settings_back">Back</string>
+    <string name="feature_settings_change_password">Change password</string>
+    <string name="feature_settings_current_password">Current password</string>
+    <string name="feature_settings_new_password">New password</string>
+    <string name="feature_settings_confirm_new_password">Confirm new password</string>
+    <string name="feature_settings_password_changed">Password changed successfully.</string>
 </resources>

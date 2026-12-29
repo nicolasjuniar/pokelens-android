@@ -17,4 +17,6 @@
     <string name="feature_auth_error_password_mismatch">Password tidak cocok.</string>
     <string name="feature_auth_error_username_taken">Username sudah digunakan.</string>
     <string name="feature_auth_error_invalid_credentials">Username atau password salah.</string>
+    <string name="feature_auth_error_current_password_wrong">Password saat ini salah.</string>
+    <string name="feature_auth_error_same_password">Password baru harus berbeda dari password saat ini.</string>
 </resources>

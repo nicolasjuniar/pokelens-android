@@ -7,4 +7,6 @@ sealed interface AuthError {
     data object PasswordMismatch : AuthError
     data object UsernameTaken : AuthError
     data object InvalidCredentials : AuthError
+    data object CurrentPasswordWrong : AuthError
+    data object NewPasswordSameAsCurrent : AuthError
 }

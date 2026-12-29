@@ -51,6 +51,9 @@ class SettingsViewModel @Inject constructor(
             is SettingsUiIntent.LanguageSelected -> selectLanguage(intent.language)
             is SettingsUiIntent.ThemeSelected -> selectTheme(intent.mode)
             SettingsUiIntent.LoginClicked -> emitEffect(SettingsUiEffect.NavigateLogin)
+            SettingsUiIntent.ChangePasswordClicked -> {
+                emitEffect(SettingsUiEffect.NavigateChangePassword)
+            }
             SettingsUiIntent.LogoutClicked -> logout()
         }
     }

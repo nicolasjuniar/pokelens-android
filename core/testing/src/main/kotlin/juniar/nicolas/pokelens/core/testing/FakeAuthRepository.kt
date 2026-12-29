@@ -9,6 +9,7 @@ import juniar.nicolas.pokelens.core.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class FakeSessionStorage : SessionStorage {
@@ -55,6 +56,21 @@ open class FakeAuthRepository(
     }
 
     override suspend fun logout() = sessionStorage.clearSession()
+
+    override suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+    ): AuthResult<Unit> {
+        val id = sessionStorage.observeSessionUserId().first()
+            ?: return AuthResult.Failure(AuthFailure.Validation(AuthError.InvalidCredentials))
+        val entry = users.entries.firstOrNull { it.value.first == id }
+            ?: return AuthResult.Failure(AuthFailure.Validation(AuthError.InvalidCredentials))
+        if (entry.value.third != currentPassword) {
+            return AuthResult.Failure(AuthFailure.Validation(AuthError.CurrentPasswordWrong))
+        }
+        users[entry.key] = Triple(id, entry.value.second, newPassword)
+        return AuthResult.Success(Unit)
+    }
 
     override fun observeCurrentUser(): Flow<AuthUser?> =
         sessionStorage.observeSessionUserId().map { id ->

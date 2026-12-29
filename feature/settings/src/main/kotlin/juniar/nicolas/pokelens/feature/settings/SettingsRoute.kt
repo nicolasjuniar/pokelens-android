@@ -10,6 +10,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun SettingsRoute(
     onNavigateLogin: () -> Unit,
+    onNavigateChangePassword: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: SettingsViewModel = hiltViewModel()
@@ -19,6 +20,7 @@ fun SettingsRoute(
         viewModel.uiEffect.collect { effect ->
             when (effect) {
                 SettingsUiEffect.NavigateLogin -> onNavigateLogin()
+                SettingsUiEffect.NavigateChangePassword -> onNavigateChangePassword()
             }
         }
     }

@@ -12,4 +12,10 @@
     <string name="feature_settings_signed_in_as">Login sebagai %1$s</string>
     <string name="feature_language_title">Pilih bahasa</string>
     <string name="feature_language_continue">Lanjut</string>
+    <string name="feature_settings_back">Kembali</string>
+    <string name="feature_settings_change_password">Ubah password</string>
+    <string name="feature_settings_current_password">Password saat ini</string>
+    <string name="feature_settings_new_password">Password baru</string>
+    <string name="feature_settings_confirm_new_password">Konfirmasi password baru</string>
+    <string name="feature_settings_password_changed">Password berhasil diubah.</string>
 </resources>

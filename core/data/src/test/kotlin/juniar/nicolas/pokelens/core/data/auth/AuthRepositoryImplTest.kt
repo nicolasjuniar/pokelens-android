@@ -26,6 +26,12 @@ private class FakeUserDao : UserDao {
         users[user.username] = user.copy(id = id)
         return id.toLong()
     }
+
+    override suspend fun updatePassword(id: Int, salt: String, hash: String) {
+        users.entries.firstOrNull { it.value.id == id }?.let { entry ->
+            users[entry.key] = entry.value.copy(passwordSalt = salt, passwordHash = hash)
+        }
+    }
 }
 
 class AuthRepositoryImplTest : StringSpec({
@@ -67,6 +73,24 @@ class AuthRepositoryImplTest : StringSpec({
         repository.login("juniar", "wrong") shouldBe
             AuthResult.Failure(AuthFailure.Validation(AuthError.InvalidCredentials))
         repository.login("unknown", "secret123") shouldBe
+            AuthResult.Failure(AuthFailure.Validation(AuthError.InvalidCredentials))
+    }
+
+    "changePassword verifies current password and rotates salt and hash" {
+        val (repository, extra) = create()
+        val (dao, _) = extra
+        repository.register("Nicolas", "juniar", "secret123")
+        val oldSalt = dao.getByUsername("juniar")!!.passwordSalt
+
+        val wrong = repository.changePassword("wrong", "newsecret123")
+        wrong shouldBe AuthResult.Failure(AuthFailure.Validation(AuthError.CurrentPasswordWrong))
+
+        val success = repository.changePassword("secret123", "newsecret123")
+        success.shouldBeInstanceOf<AuthResult.Success<*>>()
+        val updated = dao.getByUsername("juniar")!!
+        updated.passwordSalt shouldNotBe oldSalt
+        repository.login("juniar", "newsecret123").shouldBeInstanceOf<AuthResult.Success<*>>()
+        repository.login("juniar", "secret123") shouldBe
             AuthResult.Failure(AuthFailure.Validation(AuthError.InvalidCredentials))
     }
 

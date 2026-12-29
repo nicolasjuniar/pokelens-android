@@ -23,4 +23,6 @@ fun AuthError.userMessage(): String = when (this) {
     AuthError.PasswordMismatch -> stringResource(R.string.feature_auth_error_password_mismatch)
     AuthError.UsernameTaken -> stringResource(R.string.feature_auth_error_username_taken)
     AuthError.InvalidCredentials -> stringResource(R.string.feature_auth_error_invalid_credentials)
+    AuthError.CurrentPasswordWrong -> stringResource(R.string.feature_auth_error_current_password_wrong)
+    AuthError.NewPasswordSameAsCurrent -> stringResource(R.string.feature_auth_error_same_password)
 }

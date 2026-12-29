@@ -85,6 +85,9 @@ fun SettingsScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(Spacing.md))
+                TextButton(onClick = { onIntent(SettingsUiIntent.ChangePasswordClicked) }) {
+                    Text(text = stringResource(R.string.feature_settings_change_password))
+                }
                 TextButton(onClick = { onIntent(SettingsUiIntent.LogoutClicked) }) {
                     Text(text = stringResource(R.string.feature_settings_logout))
                 }

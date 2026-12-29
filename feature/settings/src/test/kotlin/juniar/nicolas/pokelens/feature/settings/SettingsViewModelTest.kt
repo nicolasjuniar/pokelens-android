@@ -5,7 +5,10 @@ import io.kotest.core.spec.style.StringSpec
 import io.kotest.matchers.shouldBe
 import juniar.nicolas.pokelens.core.common.AppLanguage
 import juniar.nicolas.pokelens.core.common.AppThemeMode
+import juniar.nicolas.pokelens.core.domain.auth.AuthError
+import juniar.nicolas.pokelens.core.domain.auth.AuthFailure
 import juniar.nicolas.pokelens.core.domain.settings.LocaleController
+import juniar.nicolas.pokelens.core.domain.usecase.ChangePasswordUseCase
 import juniar.nicolas.pokelens.core.domain.usecase.LogoutUseCase
 import juniar.nicolas.pokelens.core.testing.FakeAuthRepository
 import juniar.nicolas.pokelens.core.testing.FakeSettingsRepository
@@ -80,6 +83,51 @@ class SettingsViewModelTest : StringSpec({
             cancelAndIgnoreRemainingEvents()
         }
         viewModel.uiState.value.user shouldBe null
+    }
+
+    "change password validates mismatch and success" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = ChangePasswordViewModel(ChangePasswordUseCase(auth))
+
+        viewModel.onIntent(ChangePasswordUiIntent.CurrentPasswordChanged("secret123"))
+        viewModel.onIntent(ChangePasswordUiIntent.NewPasswordChanged("newsecret123"))
+        viewModel.onIntent(ChangePasswordUiIntent.ConfirmPasswordChanged("wrong"))
+        viewModel.onIntent(ChangePasswordUiIntent.Submit)
+        viewModel.uiState.value.error shouldBe AuthFailure.Validation(AuthError.PasswordMismatch)
+
+        viewModel.onIntent(ChangePasswordUiIntent.ConfirmPasswordChanged("newsecret123"))
+        viewModel.onIntent(ChangePasswordUiIntent.Submit)
+        viewModel.uiState.value.success shouldBe true
+        viewModel.uiState.value.error shouldBe null
+    }
+
+    "change password rejects wrong current password" {
+        val auth = FakeAuthRepository()
+        kotlinx.coroutines.runBlocking { auth.register("Nicolas", "juniar", "secret123") }
+        val viewModel = ChangePasswordViewModel(ChangePasswordUseCase(auth))
+
+        viewModel.onIntent(ChangePasswordUiIntent.CurrentPasswordChanged("wrong"))
+        viewModel.onIntent(ChangePasswordUiIntent.NewPasswordChanged("newsecret123"))
+        viewModel.onIntent(ChangePasswordUiIntent.ConfirmPasswordChanged("newsecret123"))
+        viewModel.onIntent(ChangePasswordUiIntent.Submit)
+
+        viewModel.uiState.value.error shouldBe AuthFailure.Validation(AuthError.CurrentPasswordWrong)
+    }
+
+    "settings emits NavigateChangePassword" {
+        val viewModel = SettingsViewModel(
+            FakeSettingsRepository(),
+            FakeAuthRepository(),
+            LocaleController {},
+            LogoutUseCase(FakeAuthRepository()),
+        )
+        viewModel.onIntent(SettingsUiIntent.ChangePasswordClicked)
+
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe SettingsUiEffect.NavigateChangePassword
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     "language selection confirm saves tag and emits NavigateNext" {

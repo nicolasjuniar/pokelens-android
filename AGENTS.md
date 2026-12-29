@@ -131,7 +131,7 @@ sealed interface XxxUiEffect {
   - At least one Compose UI test per key screen
 - **Kover** root merges all modules (`kover(project(":..."))`). `tasks.named("check")` explicitly depends on `:koverVerify`, `:koverHtmlReport`, `:koverXmlReport` (root has no AGP plugin).
 - **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`, rationale in §11): generated (`*Dagger*`, `*Hilt*`, `*.hilt.*`, `*.dagger.*`, `*hilt_aggregated_deps*`, `*_Factory`, `*_Impl*`, `*_MembersInjector`, `*.ComposableSingletons*`, `*DefaultImpls`), Android/Compose/DI glue (`*Activity`, `*Application`, `*AppKt*`, `*RouteKt*`, `*ScreenKt*`, `*RowKt*`, `*.di.*`, `*Module`, `*DataErrorUi*`), pure data holders (`*Dto*`, `*Entity*`, `*PokemonSummary`, `juniar.nicolas.pokelens.core.domain.repository.PokemonRepository`, `*DataError$*`), and 1-line PagingData bridging lambdas (`*observePagedPokemon$2$1`, `*pokemonPagingData$1$1`).
-- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 94.9% — 594/626 lines, 0% classes = 0 after settings/i18n). Raise gradually as tests are added.
+- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 93.8% — 652/695 lines, 0% classes = 0 after change password). Raise gradually as tests are added.
 - **Mandatory unit tests:** every non-excluded class touched must have tests following `skills/android-testing/references/unit-test-recipes.md` (mappers, UseCases, ViewModel intents/effects, repository error mapping).
 - **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user. If `excludedFromUnitTestCoverage` changed, force fresh reports with `./gradlew :koverHtmlReport :koverXmlReport --rerun-tasks -q` (Kover can leave HTML `UP-TO-DATE` with stale numbers).
 - **CI (GitHub Actions):** `./gradlew check` + upload `build/reports/kover/html/` as artifact.
@@ -182,7 +182,7 @@ If a feature exceeds 3 build cycles, update `references/feature-template.md` or 
 | Serialization | `kotlinx.serialization` via Retrofit converter |
 | Auth storage | Room `user` table (name, unique username, salted PBKDF2 password hash) + DataStore Preferences session (`pokelens_session`); Room DB migration 1→2 preserves existing data |
 | Auth flow | Splash checks language tag → LanguageSelection if unset, then session → Home or Login; Login has "Continue as guest"; Favorites & Settings gate login |
-| Settings & i18n | DataStore `pokelens_settings` stores `language_tag` (nullable) & `theme_mode` (default SYSTEM); app locale via `AppCompatDelegate.setApplicationLocales` behind `LocaleController` port; English default + Indonesian `values-id`; Profile replaced by Settings tab (language, theme, account/logout) |
+| Settings & i18n | DataStore `pokelens_settings` stores `language_tag` (nullable) & `theme_mode` (default SYSTEM); app locale via `AndroidLocaleController` (`LocaleManager` 33+ / `attachBaseContext` 29–32) on pure `ComponentActivity`; English default + Indonesian `values-in`; Settings tab hosts language, theme, change password, account/logout |
 | UI ownership | Agent decides UI; user specifies feature name only and reviews architecture |
 | Git policy | Owner reviews and creates commits; **never push** from an agent |
 

@@ -14,6 +14,7 @@ import juniar.nicolas.pokelens.core.domain.auth.SessionStorage
 import juniar.nicolas.pokelens.core.domain.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -72,6 +73,33 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun logout() = withContext(dispatchers.io) {
         sessionStorage.clearSession()
+    }
+
+    /**
+     * Verifies the current password before rotating both salt and hash, so a leaked
+     * hash cannot be reused after a password change. Session stays active.
+     */
+    override suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+    ): AuthResult<Unit> = withContext(dispatchers.io) {
+        val userId = sessionStorage.observeSessionUserId().first()
+            ?: return@withContext AuthResult.Failure(
+                AuthFailure.Validation(AuthError.InvalidCredentials),
+            )
+        val user = userDao.getById(userId)
+            ?: return@withContext AuthResult.Failure(
+                AuthFailure.Validation(AuthError.InvalidCredentials),
+            )
+        if (!constantTimeEquals(hasher.hash(currentPassword, user.passwordSalt), user.passwordHash)) {
+            return@withContext AuthResult.Failure(
+                AuthFailure.Validation(AuthError.CurrentPasswordWrong),
+            )
+        }
+        authCall {
+            val newSalt = hasher.generateSalt()
+            userDao.updatePassword(user.id, newSalt, hasher.hash(newPassword, newSalt))
+        }
     }
 
     override fun observeCurrentUser(): Flow<AuthUser?> =
