@@ -10,6 +10,10 @@ android {
     defaultConfig {
         applicationId = "juniar.nicolas.pokelens"
     }
+
+    androidResources {
+        generateLocaleConfig = true
+    }
 }
 
 dependencies {

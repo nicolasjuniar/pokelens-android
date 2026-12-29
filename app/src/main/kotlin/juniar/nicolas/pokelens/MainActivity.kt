@@ -1,5 +1,6 @@
 package juniar.nicolas.pokelens
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,7 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import juniar.nicolas.pokelens.core.domain.repository.SettingsRepository
-import juniar.nicolas.pokelens.core.domain.settings.LocaleController
+import juniar.nicolas.pokelens.di.AndroidLocaleController
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -19,11 +20,16 @@ class MainActivity : ComponentActivity() {
     lateinit var settingsRepository: SettingsRepository
 
     @Inject
-    lateinit var localeController: LocaleController
+    lateinit var localeController: AndroidLocaleController
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(earlyLocaleController?.wrappedContext(newBase) ?: newBase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        localeController.bind(this)
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 settingsRepository.observeLanguageTag().collect { tag ->
@@ -34,5 +40,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             PokeLensApp()
         }
+    }
+
+    override fun onDestroy() {
+        localeController.unbind(this)
+        super.onDestroy()
+    }
+
+    companion object {
+        /** Set by PokeLensApplication.onCreate before any Activity is created. */
+        var earlyLocaleController: AndroidLocaleController? = null
     }
 }

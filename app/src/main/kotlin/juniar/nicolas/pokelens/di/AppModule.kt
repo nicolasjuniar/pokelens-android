@@ -1,19 +1,74 @@
 package juniar.nicolas.pokelens.di
 
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
+import android.app.Activity
+import android.app.LocaleManager
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import juniar.nicolas.pokelens.core.domain.repository.SettingsRepository
 import juniar.nicolas.pokelens.core.domain.settings.LocaleController
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Applies per-app locale without AppCompat:
+ * - API 33+: framework LocaleManager (works with ComponentActivity, syncs with system settings)
+ * - API 29-32: attachBaseContext wraps the Activity context, then recreates on change
+ */
 @Singleton
-class AndroidLocaleController @Inject constructor() : LocaleController {
+class AndroidLocaleController @Inject constructor(
+    @ApplicationContext private val context: Context,
+    private val settingsRepository: SettingsRepository,
+) : LocaleController {
+
+    @Volatile
+    private var activeActivity: Activity? = null
+
+    @Volatile
+    private var cachedTag: String? = null
+
+    fun bind(activity: Activity) {
+        activeActivity = activity
+    }
+
+    fun unbind(activity: Activity) {
+        if (activeActivity === activity) activeActivity = null
+    }
+
+    /** Used from MainActivity.attachBaseContext on API < 33 after process death. */
+    fun resolveTagBlocking(): String? {
+        cachedTag?.let { return it }
+        val tag = runBlocking { settingsRepository.observeLanguageTag().first() }
+        cachedTag = tag
+        return tag
+    }
+
     override fun apply(tag: String) {
-        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag))
+        if (cachedTag == tag && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        cachedTag = tag
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val localeManager = context.getSystemService(LocaleManager::class.java)
+            localeManager.applicationLocales = LocaleList(Locale.forLanguageTag(tag))
+        } else {
+            activeActivity?.recreate()
+        }
+    }
+
+    fun wrappedContext(base: Context): Context {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return base
+        val tag = resolveTagBlocking() ?: return base
+        val configuration = Configuration(base.resources.configuration)
+        configuration.setLocale(Locale.forLanguageTag(tag))
+        return base.createConfigurationContext(configuration)
     }
 }
 

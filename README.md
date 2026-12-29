@@ -36,7 +36,7 @@ This setup is intentional portfolio material: it demonstrates that an Android de
 ## Stack
 
 - **Architecture:** Clean Architecture · Multi-module · Repository pattern · MVI + UDF (`UiState` / `UiIntent` / `UiEffect`) · SOLID
-- **UI & i18n:** Jetpack Compose · Material 3 · Single Activity · Bottom Navigation · Navigation 3 · Coil · Edge-to-edge · **Design System** (`:core:designsystem`: `PokeLensTheme` system/light/dark, semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`LoadingIndicator`/`RetryMessage` atoms & molecules) with **Atomic Design** taxonomy · English + Bahasa Indonesia (`values-id`) via AppCompatDelegate per-app locales; no "UIKit"
+- **UI & i18n:** Jetpack Compose · Material 3 · Single Activity · Bottom Navigation · Navigation 3 · Coil · Edge-to-edge · **Design System** (`:core:designsystem`: `PokeLensTheme` system/light/dark, semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`LoadingIndicator`/`RetryMessage` atoms & molecules) with **Atomic Design** taxonomy · English + Bahasa Indonesia (`values-in`, Android's ISO 639-1 qualifier) via framework `LocaleManager` (API 33+) / `attachBaseContext` (API 29–32), pure `ComponentActivity`; no "UIKit"
 - **Auth:** Room (`user` table, unique username, salted PBKDF2WithHmacSHA256 hash) · DataStore Preferences session · guest mode
 - **DI:** Hilt (KSP)
 - **Network:** Retrofit · OkHttp · `kotlinx.serialization`
@@ -93,7 +93,7 @@ Status is updated as each feature is completed and verified.
 - [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests
 
 - [x] `:feature:auth` — Splash session check, Login (username/password + guest), Register (name/username/password/confirm), Favorites login gate, PBKDF2 hashing + DataStore session + Room migration 1→2, Kotest tests
-- [x] `:feature:settings` — LanguageSelection first-run gate, Settings tab (language EN/ID, theme System/Light/Dark, account + logout), DataStore settings + `LocaleController`, i18n across all modules, Kotest tests
+- [x] `:feature:settings` — LanguageSelection first-run gate, Settings tab (language EN/ID, theme System/Light/Dark, account + logout), DataStore settings + `LocaleController` (`LocaleManager`/`attachBaseContext`), i18n across all modules, Kotest tests
 
 ### Next
 - [ ] Room DAO in-memory test (Robolectric)
