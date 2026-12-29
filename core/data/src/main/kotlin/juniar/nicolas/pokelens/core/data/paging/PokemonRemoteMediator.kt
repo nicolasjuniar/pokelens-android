@@ -22,6 +22,13 @@ import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 
+/**
+ * Coordinates Paging 3 loads with Room as the single source of truth.
+ *
+ * Fetches summary pages, resolves missing details by id, and writes entities plus
+ * `nextOffset` inside one [TransactionRunner] transaction so `APPEND` never sees
+ * partially written pages.
+ */
 @OptIn(ExperimentalPagingApi::class)
 class PokemonRemoteMediator @Inject constructor(
     private val api: PokeApiService,

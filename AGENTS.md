@@ -148,6 +148,7 @@ sealed interface XxxUiEffect {
 | `design-system` | UI / Compose / theme / design system (`references/atomic-design.md`) |
 | `android-testing` | Tests / Kotest / Kover / 0% audit / HTML report (`references/unit-test-recipes.md`) |
 | `agentic-maintenance` | Updating skills/agents/README or codifying patterns (`references/readme-maintenance.md`) |
+| `kdoc-documentation` | Adding KDoc to non-obvious code (`references/kdoc-guide.md`); document WHY, skip self-explanatory code |
 
 **Cross-tool registration:** canonical generic skills live in `skills/` and generic agents in `agents/` (Agent Skills open standard `agentskills.io`: `SKILL.md` with lowercase hyphenated `name` matching directory). Symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `.claude/agents`, `.opencode/agents`, `~/.config/opencode/{skills,agents}`, and `~/.agents/skills` so OpenCode, Claude Code, Codex/AGENTS.md-compatible tools, and other agentic clients discover the same definitions. `CLAUDE.md` → `AGENTS.md`. Verify with `opencode api get /api/skill` and `/api/agent`. Project `opencode.json` allows the `skill` action with no approval prompt.
 

@@ -8,6 +8,12 @@ import javax.crypto.spec.PBEKeySpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/**
+ * Salted PBKDF2WithHmacSHA256 (100k iterations, 256-bit key) using JDK crypto only.
+ *
+ * Random per-user salt defeats precomputed tables; iteration count slows brute force.
+ * Portfolio-only local auth — not a substitute for a server-side KDF / secure storage.
+ */
 @Singleton
 class Pbkdf2PasswordHasher @Inject constructor() : PasswordHasher {
     private val secureRandom = SecureRandom()

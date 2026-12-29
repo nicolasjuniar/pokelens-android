@@ -86,6 +86,7 @@ class AuthRepositoryImpl @Inject constructor(
         AuthResult.Failure(AuthFailure.Data(error.toDataError()))
     }
 
+    /** Avoids timing leaks when comparing stored and candidate password hashes. */
     private fun constantTimeEquals(a: String, b: String): Boolean {
         if (a.length != b.length) return false
         var diff = 0

@@ -10,6 +10,7 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+/** Registered on [PokeLensDatabase] via `@TypeConverters` so KSP validates entity columns. */
 object RoomConverters {
     private val json = Json { ignoreUnknownKeys = true }
 

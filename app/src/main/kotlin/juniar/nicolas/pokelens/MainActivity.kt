@@ -48,7 +48,10 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        /** Set by PokeLensApplication.onCreate before any Activity is created. */
+        /**
+         * Published by [PokeLensApplication.onCreate] because `attachBaseContext` runs
+         * before Hilt can inject fields into this Activity.
+         */
         var earlyLocaleController: AndroidLocaleController? = null
     }
 }

@@ -12,6 +12,7 @@ description: Use on EVERY request in an agentic Android project. Loads the gener
 |---|---|
 | New feature / Contract / ViewModel / Gradle | this skill + `references/feature-template.md` |
 | UI / Compose / theme / design system | `design-system` |
+| Non-obvious Kotlin code documentation | `kdoc-documentation` |
 | Tests / coverage / report audit | `android-testing` |
 | Updating skills, agents, README, codifying patterns | `agentic-maintenance` |
 

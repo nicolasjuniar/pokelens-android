@@ -14,11 +14,12 @@ Every line of production code in this repository is produced by an AI coding age
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | Single source of truth: module boundaries, MVI/UDF, SOLID, locked decisions, API pitfalls, workflow |
 | **AGENTS.md / CLAUDE.md** | Project-specific contract (package, SDK/toolchain, locked decisions, module map, verification); `CLAUDE.md` is a symlink so Claude Code and other tools share it |
-| **Generic skills (4, portable)** | Canonical sources in `skills/` following the [Agent Skills](https://agentskills.io) open standard; symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `~/.agents/skills`, `~/.config/opencode/skills` for cross-tool access: |
+| **Generic skills (5, portable)** | Canonical sources in `skills/` following the [Agent Skills](https://agentskills.io) open standard; symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `~/.agents/skills`, `~/.config/opencode/skills` for cross-tool access: |
 | ↳ [`agentic-conventions`](skills/agentic-conventions/SKILL.md) | Router loaded on every request; `references/feature-template.md`, delegates to the smallest relevant skill |
 | ↳ [`design-system`](skills/design-system/SKILL.md) | Generic Atomic Design / Design System, `references/atomic-design.md` |
 | ↳ [`android-testing`](skills/android-testing/SKILL.md) | Kotest / Turbine / Kover, `references/unit-test-recipes.md`, 0% audit & coverage gate |
 | ↳ [`agentic-maintenance`](skills/agentic-maintenance/SKILL.md) | README / skill / agent updates, `references/readme-maintenance.md` |
+| ↳ [`kdoc-documentation`](skills/kdoc-documentation/SKILL.md) | Concise KDoc on non-obvious code (`references/kdoc-guide.md`); document WHY, skip self-explanatory code |
 | **Generic subagents (3, portable)** | Canonical sources in `agents/`, symlinked into `.claude/agents`, `.opencode/agents`, `~/.config/opencode/agents`: [`contract-maintainer`](agents/contract-maintainer.md) (contract & templates), [`design-system-auditor`](agents/design-system-auditor.md) (UI boundaries & tokens), [`readme-maintainer`](agents/readme-maintainer.md) (README sync) |
 | `gradle/libs.versions.toml` | One place for every dependency & SDK version |
 | `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |

@@ -2,7 +2,9 @@ package juniar.nicolas.pokelens.core.common
 
 /**
  * Single error vocabulary shared across data and presentation layers.
- * Mapped to user-facing text once in the UI layer, never ad-hoc in ViewModels.
+ *
+ * Created only at the repository boundary; mapped to user-facing text once in
+ * `:core:designsystem`, never ad-hoc in ViewModels or Composables.
  */
 sealed interface DataError {
     data object Network : DataError

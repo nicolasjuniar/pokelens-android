@@ -20,9 +20,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Applies per-app locale without AppCompat:
- * - API 33+: framework LocaleManager (works with ComponentActivity, syncs with system settings)
- * - API 29-32: attachBaseContext wraps the Activity context, then recreates on change
+ * Applies per-app locale on pure `ComponentActivity` without AppCompat.
+ *
+ * API 33+ delegates to framework [LocaleManager] (also syncs with system settings);
+ * API 29-32 relies on [MainActivity.attachBaseContext] context wrapping plus recreation.
  */
 @Singleton
 class AndroidLocaleController @Inject constructor(
@@ -44,7 +45,11 @@ class AndroidLocaleController @Inject constructor(
         if (activeActivity === activity) activeActivity = null
     }
 
-    /** Used from MainActivity.attachBaseContext on API < 33 after process death. */
+    /**
+     * Resolves the stored tag synchronously for `attachBaseContext`, where coroutines
+     * and Hilt field injection are not yet available. Caches the result to avoid
+     * an extra Activity recreation after process death.
+     */
     fun resolveTagBlocking(): String? {
         cachedTag?.let { return it }
         val tag = runBlocking { settingsRepository.observeLanguageTag().first() }
