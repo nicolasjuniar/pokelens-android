@@ -90,7 +90,8 @@ Status is updated as each feature is completed and verified.
 - [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
 - [x] Kover aggregation + coverage gate (≥25%; measured 93.6% — 707/755, 0% classes = 0)
-- [x] `:core:designsystem` — `PokeLensTheme` (light/dark), semantic tokens, `ImageThumbnail`/`LoadingIndicator`/`RetryMessage`, `DataErrorUi`
+- [x] `:core:designsystem` — `PokeLensTheme` (system/light/dark), semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`InfoChip`/`LoadingIndicator`/`RetryMessage`/`EmptyStateView`, `DataErrorUi`
+- [x] UI/UX polish across all screens (no feature changes): Material 3 cards, pull-to-refresh list, numbered Pokemon rows with type chips, hero detail card + stat bars, grouped Settings cards, password visibility toggles, IME actions, `imePadding`, accessible content descriptions
 - [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests
 
 - [x] `:feature:auth` — Splash first-run language gate, Login (username/password + guest), Register (name/username/password/confirm), lazy login gate on favorites & change password, PBKDF2 hashing + DataStore session + Room migration 1→2, Kotest tests

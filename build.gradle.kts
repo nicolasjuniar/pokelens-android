@@ -92,6 +92,7 @@ val excludedFromUnitTestCoverage =
         "*LoadingIndicatorKt*",
         "*RetryMessageKt*",
         "*ImageThumbnailKt*",
+        "juniar.nicolas.pokelens.core.designsystem.component.*",
         "*AuthFieldsKt*",
         "*AuthErrorUi*",
         "*LoginScreenKt*",

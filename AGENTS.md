@@ -33,7 +33,7 @@ Dependency rule: **inner layers never know about outer layers** (`feature` → `
 :core:network            Retrofit, DTOs, mappers, OkHttp/Retrofit Hilt module
 :core:database           Room DB, Entities, DAOs, TypeConverters, Hilt module
 :core:data               Repository implementations, RemoteMediator, error mapping, @Binds
-:core:designsystem       Generic domain-agnostic Design System: PokeLensTheme, tokens, atoms/molecules, DataErrorUi
+:core:designsystem       Generic domain-agnostic Design System: PokeLensTheme (system/light/dark), Color/Type/Spacing/Shape tokens, atoms & molecules (`ImageThumbnail`, `InfoChip`, `LoadingIndicator`, `RetryMessage`, `EmptyStateView`), `DataErrorUi`
 :core:testing            FakePokemonRepository, FakeAuthRepository, FakeSessionStorage, fixtures
 :feature:auth            Splash, Login, Register (Room + DataStore + PBKDF2)
 :feature:settings        LanguageSelection, Settings (language, theme, account/logout)
@@ -104,7 +104,7 @@ sealed interface XxxUiEffect {
 - **Exactly one Activity** (`MainActivity`): `enableEdgeToEdge()`, `setContent { PokeLensApp() }`. No other Activities.
 - **One `NavDisplay`** (Navigation 3) in `:app` with typed `@Serializable : PokeLensDestination : NavKey` routes, `rememberNavBackStack`, `rememberSaveableStateHolderNavEntryDecorator()`, `rememberViewModelStoreNavEntryDecorator()`.
 - Bottom navigation: `PokeLensBottomBar` with tabs **Pokemon** (`PokemonListRoute`) and **Favorites** (`FavoritesRoute`); hidden on detail destination; switching tabs clears back stack.
-- **Design System / Atomic Design:** see `skills/design-system/references/atomic-design.md`. Generic domain-free atoms/molecules live in `:core:designsystem` (`LoadingIndicator`, `RetryMessage`, `ImageThumbnail`, `DataErrorUi`) with one `PokeLensTheme(themeMode)` (SYSTEM default, LIGHT/DARK, semantic color tokens, `Type`, `Spacing`, `Shape`) wrapping `PokeLensApp()`; domain-specific reuse (`PokemonRow`) is a **shared component**, single-screen UI stays local. No `Poke*`/`Pokemon*` component names or `:core:model` deps in design system; no hardcoded colors/dimens in features.
+- **Design System / Atomic Design:** see `skills/design-system/references/atomic-design.md`. Generic domain-free atoms/molecules live in `:core:designsystem` (`ImageThumbnail`, `InfoChip`, `LoadingIndicator`, `RetryMessage`, `EmptyStateView`, `DataErrorUi`) with one `PokeLensTheme(themeMode)` (SYSTEM default, LIGHT/DARK, semantic color tokens, `Type`, `Spacing`, `Shape`) wrapping `PokeLensApp()`; domain-specific reuse (`PokemonRow`) is a **shared component**, single-screen UI stays local. No `Poke*`/`Pokemon*` component names or `:core:model` deps in design system; no hardcoded colors/dimens in features.
 - Agent decides UI freely — user cares about architecture, SOLID, and consistency.
 
 ---

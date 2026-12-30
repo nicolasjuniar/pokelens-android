@@ -3,12 +3,15 @@ package juniar.nicolas.pokelens.feature.auth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -22,7 +25,11 @@ internal fun AuthTextField(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     password: Boolean = false,
+    passwordVisible: Boolean = false,
+    onPasswordVisibilityChange: (Boolean) -> Unit = {},
     keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Next,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     OutlinedTextField(
         value = value,
@@ -30,10 +37,34 @@ internal fun AuthTextField(
         label = { Text(text = label) },
         singleLine = true,
         modifier = modifier.fillMaxWidth(),
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        shape = MaterialTheme.shapes.small,
+        visualTransformation = if (password && !passwordVisible) {
+            PasswordVisualTransformation()
+        } else {
+            VisualTransformation.None
+        },
+        trailingIcon = if (password) {
+            {
+                TextButton(onClick = { onPasswordVisibilityChange(!passwordVisible) }) {
+                    Text(
+                        text = stringResource(
+                            if (passwordVisible) {
+                                R.string.feature_auth_hide_password
+                            } else {
+                                R.string.feature_auth_show_password
+                            },
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
+        } else {
+            null
+        },
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
+        keyboardActions = keyboardActions,
     )
-    Spacer(modifier = Modifier.height(Spacing.md))
+    Spacer(modifier = Modifier.height(Spacing.xs))
 }
 
 @Composable
