@@ -46,6 +46,18 @@ object DatabaseModule {
         }
     }
 
+    private val MIGRATION_3_4 = object : Migration(3, 4) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                "ALTER TABLE `favorite_pokemon` ADD COLUMN `user_id` INTEGER NOT NULL DEFAULT 0",
+            )
+            db.execSQL(
+                "CREATE UNIQUE INDEX IF NOT EXISTS `index_favorite_pokemon_user_id_id` " +
+                    "ON `favorite_pokemon` (`user_id`, `id`)",
+            )
+        }
+    }
+
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): PokeLensDatabase =
@@ -54,7 +66,7 @@ object DatabaseModule {
             PokeLensDatabase::class.java,
             DATABASE_NAME,
         )
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
 
     @Provides

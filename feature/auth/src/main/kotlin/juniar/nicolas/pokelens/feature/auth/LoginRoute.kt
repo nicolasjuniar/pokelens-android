@@ -11,7 +11,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun LoginRoute(
     onNavigateHome: () -> Unit,
     onNavigateRegister: () -> Unit,
-    onNavigateGuestHome: () -> Unit,
+    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val viewModel: LoginViewModel = hiltViewModel()
@@ -22,10 +22,15 @@ fun LoginRoute(
             when (effect) {
                 LoginUiEffect.NavigateHome -> onNavigateHome()
                 LoginUiEffect.NavigateRegister -> onNavigateRegister()
-                LoginUiEffect.NavigateGuestHome -> onNavigateGuestHome()
+
             }
         }
     }
 
-    LoginScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    LoginScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        onNavigateBack = onNavigateBack,
+        modifier = modifier,
+    )
 }

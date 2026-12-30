@@ -2,19 +2,28 @@ package juniar.nicolas.pokelens.feature.auth
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.rounded.CatchingPokemon
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +44,7 @@ import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
 fun LoginScreen(
     state: LoginUiState,
     onIntent: (LoginUiIntent) -> Unit,
+    onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
@@ -44,10 +54,25 @@ fun LoginScreen(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(Spacing.xl),
+            .padding(Spacing.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            IconButton(onClick = onNavigateBack) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = stringResource(R.string.feature_auth_back),
+                )
+            }
+        }
+        Icon(
+            imageVector = Icons.Rounded.CatchingPokemon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(Spacing.xxl * 3),
+        )
+        Spacer(modifier = Modifier.height(Spacing.sm))
         Text(
             text = stringResource(R.string.feature_auth_app_name),
             style = MaterialTheme.typography.displayMedium,
@@ -76,6 +101,7 @@ fun LoginScreen(
                     label = stringResource(R.string.feature_auth_username),
                     onValueChange = { onIntent(LoginUiIntent.UsernameChanged(it)) },
                     imeAction = ImeAction.Next,
+                    leadingIcon = Icons.Outlined.Person,
                 )
                 AuthTextField(
                     value = state.password,
@@ -86,6 +112,7 @@ fun LoginScreen(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(onDone = { onIntent(LoginUiIntent.Submit) }),
+                    leadingIcon = Icons.Outlined.Lock,
                     onValueChange = { onIntent(LoginUiIntent.PasswordChanged(it)) },
                 )
                 AuthErrorText(error = state.error)
@@ -105,9 +132,6 @@ fun LoginScreen(
         }
 
         Spacer(modifier = Modifier.height(Spacing.md))
-        TextButton(onClick = { onIntent(LoginUiIntent.GuestClicked) }) {
-            Text(text = stringResource(R.string.feature_auth_guest_button))
-        }
         TextButton(onClick = { onIntent(LoginUiIntent.RegisterClicked) }) {
             Text(text = stringResource(R.string.feature_auth_go_to_register))
         }

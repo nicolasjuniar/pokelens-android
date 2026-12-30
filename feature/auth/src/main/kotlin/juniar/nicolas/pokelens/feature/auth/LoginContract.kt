@@ -14,11 +14,9 @@ sealed interface LoginUiIntent {
     data class PasswordChanged(val value: String) : LoginUiIntent
     data object Submit : LoginUiIntent
     data object RegisterClicked : LoginUiIntent
-    data object GuestClicked : LoginUiIntent
 }
 
 sealed interface LoginUiEffect {
     data object NavigateHome : LoginUiEffect
     data object NavigateRegister : LoginUiEffect
-    data object NavigateGuestHome : LoginUiEffect
 }

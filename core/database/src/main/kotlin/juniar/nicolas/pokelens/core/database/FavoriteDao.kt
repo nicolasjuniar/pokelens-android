@@ -8,12 +8,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FavoriteDao {
-    @Query("SELECT id FROM favorite_pokemon ORDER BY added_at DESC")
-    fun observeFavoriteIds(): Flow<List<Int>>
+    @Query("SELECT id FROM favorite_pokemon WHERE user_id = :userId ORDER BY added_at DESC")
+    fun observeFavoriteIds(userId: Int): Flow<List<Int>>
 
     @Upsert
     suspend fun upsert(entity: FavoriteEntity)
 
-    @Query("DELETE FROM favorite_pokemon WHERE id = :id")
-    suspend fun delete(id: Int)
+    @Query("DELETE FROM favorite_pokemon WHERE user_id = :userId AND id = :id")
+    suspend fun delete(userId: Int, id: Int)
+
+    @Query("DELETE FROM favorite_pokemon WHERE user_id = :userId")
+    suspend fun clearForUser(userId: Int)
 }

@@ -3,9 +3,12 @@ package juniar.nicolas.pokelens.feature.auth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -30,6 +33,7 @@ internal fun AuthTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Next,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    leadingIcon: ImageVector? = null,
 ) {
     OutlinedTextField(
         value = value,
@@ -42,6 +46,9 @@ internal fun AuthTextField(
             PasswordVisualTransformation()
         } else {
             VisualTransformation.None
+        },
+        leadingIcon = leadingIcon?.let {
+            { Icon(imageVector = it, contentDescription = null, modifier = Modifier.size(Spacing.xl)) }
         },
         trailingIcon = if (password) {
             {

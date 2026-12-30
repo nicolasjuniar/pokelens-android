@@ -34,6 +34,7 @@ Dependency rule: **inner layers never know about outer layers** (`feature` → `
 :core:database           Room DB, Entities, DAOs, TypeConverters, Hilt module
 :core:data               Repository implementations, RemoteMediator, error mapping, @Binds
 :core:designsystem       Generic domain-agnostic Design System: PokeLensTheme (system/light/dark), Color/Type/Spacing/Shape tokens, atoms & molecules (`ImageThumbnail`, `InfoChip`, `LoadingIndicator`, `RetryMessage`, `EmptyStateView`), `DataErrorUi`
+:core:shared             Domain-aware shared UI reused by ≥2 features: `PokemonTypeColors` (18 official type colors), `PokemonTypeBadge`, `PokemonListRow`
 :core:testing            FakePokemonRepository, FakeAuthRepository, FakeSessionStorage, fixtures
 :feature:auth            Splash, Login, Register (Room + DataStore + PBKDF2)
 :feature:settings        LanguageSelection, Settings (language, theme, account/logout)
@@ -131,7 +132,7 @@ sealed interface XxxUiEffect {
   - At least one Compose UI test per key screen
 - **Kover** root merges all modules (`kover(project(":..."))`). `tasks.named("check")` explicitly depends on `:koverVerify`, `:koverHtmlReport`, `:koverXmlReport` (root has no AGP plugin).
 - **Excluded from unit-test coverage & HTML report** (`build.gradle.kts → excludedFromUnitTestCoverage`, rationale in §11): generated (`*Dagger*`, `*Hilt*`, `*.hilt.*`, `*.dagger.*`, `*hilt_aggregated_deps*`, `*_Factory`, `*_Impl*`, `*_MembersInjector`, `*.ComposableSingletons*`, `*DefaultImpls`), Android/Compose/DI glue (`*Activity`, `*Application`, `*AppKt*`, `*RouteKt*`, `*ScreenKt*`, `*RowKt*`, `*.di.*`, `*Module`, `*DataErrorUi*`), pure data holders (`*Dto*`, `*Entity*`, `*PokemonSummary`, `juniar.nicolas.pokelens.core.domain.repository.PokemonRepository`, `*DataError$*`), and 1-line PagingData bridging lambdas (`*observePagedPokemon$2$1`, `*pokemonPagingData$1$1`).
-- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 93.6% — 707/755 lines, 0% classes = 0 after profile photo). Raise gradually as tests are added.
+- **Coverage gate:** `minBound(25)` line coverage on testable classes only (measured 93.3% — 714/765 lines, 0% classes = 0 after UX redesign). Raise gradually as tests are added.
 - **Mandatory unit tests:** every non-excluded class touched must have tests following `skills/android-testing/references/unit-test-recipes.md` (mappers, UseCases, ViewModel intents/effects, repository error mapping).
 - **Mandatory after every feature:** run `./gradlew check -q` (generates unit-test results + HTML coverage) and report the openable path `file:///Users/a2171/project/pokelens-android/build/reports/kover/html/index.html` to the user. If `excludedFromUnitTestCoverage` changed, force fresh reports with `./gradlew :koverHtmlReport :koverXmlReport --rerun-tasks -q` (Kover can leave HTML `UP-TO-DATE` with stale numbers).
 - **CI (GitHub Actions):** `./gradlew check` + upload `build/reports/kover/html/` as artifact.
@@ -182,8 +183,9 @@ If a feature exceeds 3 build cycles, update `references/feature-template.md` or 
 | Serialization | `kotlinx.serialization` via Retrofit converter |
 | Auth storage | Room `user` table (name, unique username, salted PBKDF2 password hash, `profile_image_path` relative filename) + DataStore Preferences session (`pokelens_session`); Room migrations 1→2 and 2→3 preserve existing data |
 | Profile photo | CameraX (`PreviewView` + `ImageCapture` front camera) or Photo Picker via Settings; `ProfileImageStorage` port copies into app-private `filesDir/profile/user_<id>.jpg`, only filename stored in Room (no expiring `content://` URI) |
-| Auth flow | **Lazy authentication:** Splash checks language tag only → LanguageSelection if unset, then **always Home** (guest can browse Pokemon list/detail); Login is triggered on demand when tapping Favorite (list/detail), Favorites tab, or Change Password / Login in Settings. Login has "Continue as guest". |
-| Settings & i18n | DataStore `pokelens_settings` stores `language_tag` (nullable) & `theme_mode` (default SYSTEM); app locale via `AndroidLocaleController` (`LocaleManager` 33+ / `attachBaseContext` 29–32) on pure `ComponentActivity`; English default + Indonesian `values-in`; Settings tab hosts language, theme, change password, account/logout |
+| Auth flow | **Lazy authentication:** Splash checks language tag only → LanguageSelection if unset, then **always Home** (guest can browse Pokemon list/detail); Login is triggered on demand when tapping Favorite (list/detail), Favorites tab, or Login in Settings. Login/Register have an explicit **Back** arrow (no "Continue as guest" button); login is pushed onto back stack so back returns to guest Home. |
+| Favorites scoping | `favorite_pokemon.user_id` (Room migrations 1→2→3→4) scopes favorites per logged-in user; guests observe empty favorites, so logout never leaks the previous user's list |
+| Settings & i18n | DataStore `pokelens_settings` stores `language_tag` (nullable) & `theme_mode` (default SYSTEM); app locale via `AndroidLocaleController` (`LocaleManager` 33+ / `attachBaseContext` 29–32) on pure `ComponentActivity`; English default + Indonesian `values-in`. Settings = profile hero at top (avatar + camera badge opens photo sheet) + grouped menu rows; **Language / Theme / Change Password / Photo** open `ModalBottomSheet`; Logout is a destructive menu row |
 | UI ownership | Agent decides UI; user specifies feature name only and reviews architecture |
 | Git policy | Owner reviews and creates commits; **never push** from an agent |
 

@@ -21,8 +21,11 @@ interface PokemonDao {
     @Query("SELECT * FROM pokemon WHERE id = :id")
     suspend fun getById(id: Int): PokemonEntity?
 
-    @Query("SELECT * FROM pokemon WHERE id IN (SELECT id FROM favorite_pokemon ORDER BY added_at DESC)")
-    fun observeFavorites(): Flow<List<PokemonEntity>>
+    @Query(
+        "SELECT * FROM pokemon WHERE id IN " +
+            "(SELECT id FROM favorite_pokemon WHERE user_id = :userId ORDER BY added_at DESC)",
+    )
+    fun observeFavorites(userId: Int): Flow<List<PokemonEntity>>
 
     @Upsert
     suspend fun upsert(item: PokemonEntity)

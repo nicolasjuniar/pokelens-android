@@ -14,8 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -33,12 +33,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import juniar.nicolas.pokelens.core.designsystem.component.EmptyStateView
-import juniar.nicolas.pokelens.core.designsystem.userMessage
 import juniar.nicolas.pokelens.core.designsystem.component.ImageThumbnail
-import juniar.nicolas.pokelens.core.designsystem.component.InfoChip
 import juniar.nicolas.pokelens.core.designsystem.component.LoadingIndicator
 import juniar.nicolas.pokelens.core.designsystem.component.RetryMessage
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
+import juniar.nicolas.pokelens.core.designsystem.userMessage
+import juniar.nicolas.pokelens.core.model.PokemonType
+import juniar.nicolas.pokelens.core.shared.PokemonTypeBadge
+import juniar.nicolas.pokelens.core.shared.palette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,7 +70,7 @@ fun PokemonDetailScreen(
                 actions = {
                     IconButton(onClick = { onIntent(PokemonDetailUiIntent.ToggleFavorite) }) {
                         Icon(
-                            imageVector = if (state.isFavorite) Icons.Filled.Star else Icons.Outlined.Star,
+                            imageVector = if (state.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = stringResource(
                                 if (state.isFavorite) {
                                     R.string.feature_detail_favorite_remove
@@ -77,7 +79,7 @@ fun PokemonDetailScreen(
                                 },
                             ),
                             tint = if (state.isFavorite) {
-                                MaterialTheme.colorScheme.primary
+                                androidx.compose.ui.graphics.Color(0xFFF5A623)
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
@@ -99,27 +101,19 @@ fun PokemonDetailScreen(
             )
             else -> DetailContent(
                 pokemon = state.pokemon,
-                modifier = Modifier
-                    .padding(padding)
-                    .verticalScroll(rememberScrollState()),
+                modifier = Modifier.padding(padding).verticalScroll(rememberScrollState()),
             )
         }
     }
 }
 
 @Composable
-private fun DetailContent(
-    pokemon: PokemonDetailUiModel,
-    modifier: Modifier = Modifier,
-) {
+private fun DetailContent(pokemon: PokemonDetailUiModel, modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(Spacing.lg),
+        modifier = modifier.fillMaxSize().padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        HeroCard(pokemon = pokemon)
-
+        HeroCard(pokemon)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
@@ -135,63 +129,78 @@ private fun DetailContent(
                 modifier = Modifier.weight(1f),
             )
         }
-
         ChipSection(title = stringResource(R.string.feature_detail_types)) {
-            pokemon.types.forEach { InfoChip(text = it.name.lowercase(), highlighted = true) }
+            pokemon.types.forEach { PokemonTypeBadge(type = it) }
         }
         ChipSection(title = stringResource(R.string.feature_detail_abilities)) {
-            pokemon.abilities.forEach { InfoChip(text = it.replace('_', ' ')) }
+            pokemon.abilities.forEach { ability ->
+                androidx.compose.material3.AssistChip(
+                    onClick = {},
+                    label = { Text(text = ability.replace('_', ' ')) },
+                )
+            }
         }
-
         Text(
             text = stringResource(R.string.feature_detail_stats),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
         )
+        val accent = (pokemon.types.firstOrNull() ?: PokemonType.UNKNOWN).palette().container
         pokemon.stats.forEach { stat ->
             StatRow(
                 label = stat.name.name.lowercase().replace('_', ' '),
                 value = stat.baseValue,
+                accent = accent,
             )
         }
-        Spacer(modifier = Modifier.height(Spacing.lg))
+        Spacer(modifier = Modifier.height(Spacing.xl))
     }
 }
 
 @Composable
 private fun HeroCard(pokemon: PokemonDetailUiModel) {
+    val palette = (pokemon.types.firstOrNull() ?: PokemonType.UNKNOWN).palette()
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-        ),
+        colors = CardDefaults.cardColors(containerColor = palette.container),
         shape = MaterialTheme.shapes.large,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Spacing.xl),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = "#${pokemon.id.value.toString().padStart(3, '0')}",
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                fontWeight = FontWeight.Bold,
+                color = palette.onContainer.copy(alpha = 0.85f),
             )
-            Spacer(modifier = Modifier.height(Spacing.sm))
             ImageThumbnail(
                 imageUrl = pokemon.spriteUrl,
                 contentDescription = stringResource(R.string.feature_detail_sprite, pokemon.displayName),
-                modifier = Modifier.size(Spacing.xxl * 6),
+                modifier = Modifier.size(Spacing.xxl * 7),
             )
-            Spacer(modifier = Modifier.height(Spacing.md))
             Text(
                 text = pokemon.displayName,
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                color = palette.onContainer,
             )
+            Spacer(modifier = Modifier.height(Spacing.md))
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                pokemon.types.forEach { type ->
+                    Text(
+                        text = type.name.lowercase(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.onContainer,
+                        modifier = Modifier
+                            .padding(Spacing.xs)
+                            .padding(horizontal = Spacing.sm),
+                    )
+                }
+            }
         }
     }
 }
@@ -200,13 +209,12 @@ private fun HeroCard(pokemon: PokemonDetailUiModel) {
 private fun MetricCard(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = MaterialTheme.shapes.medium,
+        elevation = CardDefaults.cardElevation(defaultElevation = Spacing.xs),
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(Spacing.lg),
+            modifier = Modifier.fillMaxWidth().padding(Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -215,22 +223,15 @@ private fun MetricCard(label: String, value: String, modifier: Modifier = Modifi
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(Spacing.xs))
-            Text(text = value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-private fun ChipSection(
-    title: String,
-    content: @Composable RowScope.() -> Unit,
-) {
+private fun ChipSection(title: String, content: @Composable RowScope.() -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-        )
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
@@ -240,8 +241,8 @@ private fun ChipSection(
 }
 
 @Composable
-private fun StatRow(label: String, value: Int) {
-    val progress = (value.coerceAtMost(150) / 150f)
+private fun StatRow(label: String, value: Int, accent: androidx.compose.ui.graphics.Color) {
+    val progress = value.coerceAtMost(150) / 150f
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -255,14 +256,13 @@ private fun StatRow(label: String, value: Int) {
             Text(
                 text = value.toString(),
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
             )
         }
         LinearProgressIndicator(
             progress = { progress },
             modifier = Modifier.fillMaxWidth().height(Spacing.sm),
-            color = if (progress >= 0.7f) MaterialTheme.colorScheme.primary
-            else MaterialTheme.colorScheme.secondary,
+            color = accent,
             trackColor = MaterialTheme.colorScheme.surfaceVariant,
         )
     }

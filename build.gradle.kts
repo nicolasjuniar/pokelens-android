@@ -99,6 +99,8 @@ val excludedFromUnitTestCoverage =
         "*RegisterScreenKt*",
         "*ProfileScreenKt*",
         "*SettingsScreenKt*",
+        "*ChangePasswordSheetContentKt*",
+        "juniar.nicolas.pokelens.feature.settings.SettingsSheet",
         "*LanguageSelectionScreenKt*",
         "*AppModule*",
         "*AndroidLocaleController*",

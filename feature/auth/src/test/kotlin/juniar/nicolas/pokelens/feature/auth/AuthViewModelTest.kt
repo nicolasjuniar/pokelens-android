@@ -69,13 +69,11 @@ class AuthViewModelTest : StringSpec({
         viewModel.uiState.value.error shouldBe AuthFailure.Validation(AuthError.InvalidCredentials)
     }
 
-    "login emits guest and register navigation effects" {
+    "login emits register navigation effect" {
         val viewModel = LoginViewModel(LoginUseCase(repository()))
-        viewModel.onIntent(LoginUiIntent.GuestClicked)
         viewModel.onIntent(LoginUiIntent.RegisterClicked)
 
         viewModel.uiEffect.test {
-            awaitItem() shouldBe LoginUiEffect.NavigateGuestHome
             awaitItem() shouldBe LoginUiEffect.NavigateRegister
             cancelAndIgnoreRemainingEvents()
         }

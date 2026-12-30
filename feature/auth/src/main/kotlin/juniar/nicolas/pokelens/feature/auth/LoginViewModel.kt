@@ -36,7 +36,6 @@ class LoginViewModel @Inject constructor(
             }
             LoginUiIntent.Submit -> submit()
             LoginUiIntent.RegisterClicked -> emitEffect(LoginUiEffect.NavigateRegister)
-            LoginUiIntent.GuestClicked -> emitEffect(LoginUiEffect.NavigateGuestHome)
         }
     }
 

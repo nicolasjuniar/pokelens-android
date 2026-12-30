@@ -92,7 +92,7 @@ internal class FakePokemonDao(
 
     override suspend fun getById(id: Int): PokemonEntity? = items.value[id]
 
-    override fun observeFavorites(): Flow<List<PokemonEntity>> =
+    override fun observeFavorites(userId: Int): Flow<List<PokemonEntity>> =
         throw UnsupportedOperationException("Not used in pure JVM repository tests")
 
     override suspend fun upsert(item: PokemonEntity) {
@@ -105,16 +105,21 @@ internal class FakePokemonDao(
 }
 
 internal class FakeFavoriteDao : FavoriteDao {
-    private val items = MutableStateFlow<List<Int>>(emptyList())
+    private val items = MutableStateFlow<List<FavoriteEntity>>(emptyList())
 
-    override fun observeFavoriteIds(): Flow<List<Int>> = items.asStateFlow()
+    override fun observeFavoriteIds(userId: Int): Flow<List<Int>> =
+        items.asStateFlow().map { list -> list.filter { it.userId == userId }.map { it.id } }
 
     override suspend fun upsert(entity: FavoriteEntity) {
-        items.value = (items.value - entity.id) + entity.id
+        items.value = (items.value.filterNot { it.userId == entity.userId && it.id == entity.id }) + entity
     }
 
-    override suspend fun delete(id: Int) {
-        items.value = items.value - id
+    override suspend fun delete(userId: Int, id: Int) {
+        items.value = items.value.filterNot { it.userId == userId && it.id == id }
+    }
+
+    override suspend fun clearForUser(userId: Int) {
+        items.value = items.value.filterNot { it.userId == userId }
     }
 }
 

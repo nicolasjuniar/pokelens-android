@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import juniar.nicolas.pokelens.core.designsystem.component.EmptyStateView
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
+import juniar.nicolas.pokelens.core.shared.PokemonListRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,23 +57,31 @@ fun FavoritesScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                items(
-                    items = state.items,
-                    key = { pokemon -> pokemon.id.value },
-                ) { pokemon ->
+                items(items = state.items, key = { it.id.value }) { pokemon ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Spacing.lg),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            containerColor = MaterialTheme.colorScheme.surface,
                         ),
                         shape = MaterialTheme.shapes.medium,
+                        elevation = CardDefaults.cardElevation(defaultElevation = Spacing.xs),
                     ) {
-                        PokemonRow(
-                            pokemon = pokemon,
+                        PokemonListRow(
+                            id = pokemon.id,
+                            name = pokemon.displayName,
+                            spriteUrl = pokemon.spriteUrl,
+                            types = pokemon.types,
                             isFavorite = true,
-                            onPokemonClick = { onIntent(FavoritesUiIntent.PokemonClicked(it)) },
+                            spriteDescription = stringResource(
+                                R.string.feature_pokemon_sprite,
+                                pokemon.displayName,
+                            ),
+                            favoriteDescription = stringResource(
+                                R.string.feature_pokemon_remove_favorite,
+                            ),
+                            onClick = { onIntent(FavoritesUiIntent.PokemonClicked(it)) },
                             onToggleFavorite = { onIntent(FavoritesUiIntent.ToggleFavorite(it)) },
                         )
                     }

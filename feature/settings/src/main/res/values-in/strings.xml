@@ -1,5 +1,6 @@
 <resources>
     <string name="feature_settings_title">Pengaturan</string>
+    <string name="feature_settings_guest_title">Tamu</string>
     <string name="feature_settings_language">Bahasa</string>
     <string name="feature_settings_theme">Tema</string>
     <string name="feature_settings_theme_system">Bawaan sistem</string>

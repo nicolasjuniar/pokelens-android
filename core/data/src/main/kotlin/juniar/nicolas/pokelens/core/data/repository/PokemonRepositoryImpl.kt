@@ -6,6 +6,7 @@ import androidx.paging.PagingData
 import androidx.paging.map as mapPagingData
 import juniar.nicolas.pokelens.core.common.AppResult
 import juniar.nicolas.pokelens.core.common.DispatcherProvider
+import juniar.nicolas.pokelens.core.common.DataError
 import juniar.nicolas.pokelens.core.database.FavoriteDao
 import juniar.nicolas.pokelens.core.database.PageMetaDao
 import juniar.nicolas.pokelens.core.database.PokemonDao
@@ -26,6 +27,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -37,6 +41,7 @@ class PokemonRepositoryImpl @Inject constructor(
     private val favoriteDao: FavoriteDao,
     private val pageMetaDao: PageMetaDao,
     private val remoteMediator: PokemonRemoteMediator,
+    private val sessionStorage: juniar.nicolas.pokelens.core.domain.auth.SessionStorage,
     private val dispatchers: DispatcherProvider,
 ) : PokemonRepository {
 
@@ -99,20 +104,35 @@ class PokemonRepositoryImpl @Inject constructor(
     override fun observePokemon(id: PokemonId): Flow<Pokemon?> =
         pokemonDao.observeById(id.value).map { it?.toDomain() }
 
+    /** Favorites are strictly scoped to the logged-in user; guests always observe an empty list. */
     override fun observeFavorites(): Flow<List<Pokemon>> =
-        pokemonDao.observeFavorites().map { entities -> entities.map { it.toDomain() } }
+        sessionStorage.observeSessionUserId()
+            .flatMapLatest { userId ->
+                userId?.let { pokemonDao.observeFavorites(it) } ?: flowOf(emptyList())
+            }
+            .map { entities -> entities.map { it.toDomain() } }
 
     override fun observeFavoriteIds(): Flow<List<PokemonId>> =
-        favoriteDao.observeFavoriteIds().map { ids -> ids.map(::PokemonId) }
+        sessionStorage.observeSessionUserId()
+            .flatMapLatest { userId ->
+                userId?.let { favoriteDao.observeFavoriteIds(it) } ?: flowOf(emptyList())
+            }
+            .map { ids -> ids.map(::PokemonId) }
 
     override suspend fun setFavorite(id: PokemonId, isFavorite: Boolean): AppResult<Unit> =
         safeCall(dispatchers.io) {
+            val userId = sessionStorage.observeSessionUserId().first()
+                ?: throw IllegalStateException("Login required to manage favorites")
             if (isFavorite) {
                 favoriteDao.upsert(
-                    FavoriteEntity(id = id.value, addedAt = System.currentTimeMillis()),
+                    FavoriteEntity(
+                        id = id.value,
+                        userId = userId,
+                        addedAt = System.currentTimeMillis(),
+                    ),
                 )
             } else {
-                favoriteDao.delete(id.value)
+                favoriteDao.delete(userId, id.value)
             }
         }
 

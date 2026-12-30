@@ -9,12 +9,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.CatchingPokemon
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,6 +32,7 @@ import juniar.nicolas.pokelens.core.designsystem.component.EmptyStateView
 import juniar.nicolas.pokelens.core.designsystem.component.LoadingIndicator
 import juniar.nicolas.pokelens.core.designsystem.component.RetryMessage
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
+import juniar.nicolas.pokelens.core.shared.PokemonListRow
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,25 +47,28 @@ fun PokemonListScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(text = stringResource(R.string.feature_pokemon_list_title)) },
-                actions = {
-                    IconButton(onClick = { onIntent(PokemonListUiIntent.Refresh) }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = stringResource(R.string.feature_pokemon_refresh),
-                        )
-                    }
+                title = {
+                    Text(
+                        text = stringResource(R.string.feature_pokemon_list_title),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                navigationIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.CatchingPokemon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = Spacing.lg),
+                    )
                 },
             )
         },
     ) { padding ->
-        val isRefreshing = pagingItems.loadState.refresh is LoadState.Loading
         PullToRefreshBox(
-            isRefreshing = isRefreshing,
+            isRefreshing = pagingItems.loadState.refresh is LoadState.Loading &&
+                pagingItems.itemCount > 0,
             onRefresh = { pagingItems.refresh() },
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
+            modifier = Modifier.padding(padding).fillMaxSize(),
         ) {
             LazyColumn(
                 state = listState,
@@ -72,22 +76,37 @@ fun PokemonListScreen(
             ) {
                 items(
                     count = pagingItems.itemCount,
-                    key = pagingItems.itemKey { pokemon -> pokemon.id.value },
+                    key = pagingItems.itemKey { it.id.value },
                 ) { index ->
                     val pokemon = pagingItems[index] ?: return@items
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            containerColor = MaterialTheme.colorScheme.surface,
                         ),
                         shape = MaterialTheme.shapes.medium,
+                        elevation = CardDefaults.cardElevation(defaultElevation = Spacing.xs),
                     ) {
-                        PokemonRow(
-                            pokemon = pokemon,
+                        PokemonListRow(
+                            id = pokemon.id,
+                            name = pokemon.displayName,
+                            spriteUrl = pokemon.spriteUrl,
+                            types = pokemon.types,
                             isFavorite = state.favoriteIds.contains(pokemon.id),
-                            onPokemonClick = { onIntent(PokemonListUiIntent.PokemonClicked(it)) },
+                            spriteDescription = stringResource(
+                                R.string.feature_pokemon_sprite,
+                                pokemon.displayName,
+                            ),
+                            favoriteDescription = stringResource(
+                                if (state.favoriteIds.contains(pokemon.id)) {
+                                    R.string.feature_pokemon_remove_favorite
+                                } else {
+                                    R.string.feature_pokemon_add_favorite
+                                },
+                            ),
+                            onClick = { onIntent(PokemonListUiIntent.PokemonClicked(it)) },
                             onToggleFavorite = { onIntent(PokemonListUiIntent.ToggleFavorite(it)) },
                         )
                     }
@@ -105,7 +124,6 @@ fun PokemonListScreen(
                     }
                     is LoadState.NotLoading -> Unit
                 }
-
                 when (val append = pagingItems.loadState.append) {
                     is LoadState.Loading -> item { LoadingIndicator() }
                     is LoadState.Error -> item {
@@ -125,15 +143,15 @@ fun PokemonListScreen(
                         } else if (append.endOfPaginationReached && pagingItems.itemCount > 0) {
                             item {
                                 Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(Spacing.xl),
+                                    modifier = Modifier.fillMaxWidth().padding(Spacing.xl),
                                     contentAlignment = Alignment.Center,
                                 ) {
+                                    HorizontalDivider()
                                     Text(
                                         text = stringResource(R.string.feature_pokemon_end_of_list),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(Spacing.sm),
                                     )
                                 }
                             }

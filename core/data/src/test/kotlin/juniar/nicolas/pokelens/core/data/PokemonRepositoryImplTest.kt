@@ -18,6 +18,8 @@ class PokemonRepositoryImplTest : StringSpec({
         pokemonDao: FakePokemonDao = FakePokemonDao(),
         favoriteDao: FakeFavoriteDao = FakeFavoriteDao(),
         pageMetaDao: FakePageMetaDao = FakePageMetaDao(),
+        sessionStorage: juniar.nicolas.pokelens.core.testing.FakeSessionStorage =
+            juniar.nicolas.pokelens.core.testing.FakeSessionStorage(),
     ) = PokemonRepositoryImpl(
         api = api,
         pokemonDao = pokemonDao,
@@ -30,6 +32,7 @@ class PokemonRepositoryImplTest : StringSpec({
             pageMetaDao = pageMetaDao,
             dispatchers = TestDispatcherProvider(),
         ),
+        sessionStorage = sessionStorage,
         dispatchers = TestDispatcherProvider(),
     )
 
@@ -83,9 +86,12 @@ class PokemonRepositoryImplTest : StringSpec({
         api.detailCalls shouldBe 0
     }
 
-    "setFavorite inserts and removes favorite id" {
+    "setFavorite inserts and removes favorite id for the logged-in user" {
         val favoriteDao = FakeFavoriteDao()
-        val repository = create(favoriteDao = favoriteDao)
+        val session = juniar.nicolas.pokelens.core.testing.FakeSessionStorage().apply {
+            kotlinx.coroutines.runBlocking { saveSession(1) }
+        }
+        val repository = create(favoriteDao = favoriteDao, sessionStorage = session)
 
         repository.setFavorite(PokemonId(25), true) shouldBe AppResult.Success(Unit)
         repository.observeFavoriteIds().first() shouldBe listOf(PokemonId(25))

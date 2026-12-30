@@ -6,15 +6,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.rounded.CatchingPokemon
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,6 +54,13 @@ fun RegisterScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        Icon(
+            imageVector = Icons.Rounded.CatchingPokemon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(Spacing.xxl * 3),
+        )
+        Spacer(modifier = Modifier.height(Spacing.sm))
         Text(
             text = stringResource(R.string.feature_auth_register_title),
             style = MaterialTheme.typography.headlineMedium,
@@ -68,11 +81,13 @@ fun RegisterScreen(
                 AuthTextField(
                     value = state.name,
                     label = stringResource(R.string.feature_auth_name),
+                    leadingIcon = Icons.Outlined.Person,
                     onValueChange = { onIntent(RegisterUiIntent.NameChanged(it)) },
                 )
                 AuthTextField(
                     value = state.username,
                     label = stringResource(R.string.feature_auth_username),
+                    leadingIcon = Icons.Outlined.Person,
                     onValueChange = { onIntent(RegisterUiIntent.UsernameChanged(it)) },
                 )
                 AuthTextField(
@@ -82,6 +97,7 @@ fun RegisterScreen(
                     passwordVisible = passwordVisible,
                     onPasswordVisibilityChange = { passwordVisible = it },
                     keyboardType = KeyboardType.Password,
+                    leadingIcon = Icons.Outlined.Lock,
                     onValueChange = { onIntent(RegisterUiIntent.PasswordChanged(it)) },
                 )
                 AuthTextField(
@@ -93,6 +109,7 @@ fun RegisterScreen(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done,
                     keyboardActions = KeyboardActions(onDone = { onIntent(RegisterUiIntent.Submit) }),
+                    leadingIcon = Icons.Outlined.Lock,
                     onValueChange = { onIntent(RegisterUiIntent.ConfirmPasswordChanged(it)) },
                 )
                 AuthErrorText(error = state.error)

@@ -1,4 +1,4 @@
-package juniar.nicolas.pokelens.feature.pokemonlist
+package juniar.nicolas.pokelens.core.shared
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,8 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -23,75 +23,79 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import juniar.nicolas.pokelens.core.designsystem.component.ImageThumbnail
-import juniar.nicolas.pokelens.core.designsystem.component.InfoChip
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
 import juniar.nicolas.pokelens.core.model.PokemonId
+import juniar.nicolas.pokelens.core.model.PokemonType
 
-/** Shared domain-specific row used by Pokemon list and Favorites; composed from DS atoms. */
+/** Compact domain-aware row used by Pokemon list and Favorites. */
 @Composable
-internal fun PokemonRow(
-    pokemon: PokemonUiModel,
+fun PokemonListRow(
+    id: PokemonId,
+    name: String,
+    spriteUrl: String?,
+    types: List<PokemonType>,
     isFavorite: Boolean,
-    onPokemonClick: (PokemonId) -> Unit,
+    spriteDescription: String,
+    favoriteDescription: String,
+    onClick: (PokemonId) -> Unit,
     onToggleFavorite: (PokemonId) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val primaryType = types.firstOrNull() ?: PokemonType.UNKNOWN
+    val tint = primaryType.palette().container.copy(alpha = 0.22f)
+
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = { onPokemonClick(pokemon.id) })
-            .padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            .clickable { onClick(id) }
+            .padding(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Spacer(modifier = Modifier.width(Spacing.sm))
         Row(
             modifier = Modifier
-                .size(Spacing.xxl * 3 + Spacing.sm)
+                .size(Spacing.xxl * 2 + Spacing.md)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+                .background(tint),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
         ) {
             ImageThumbnail(
-                imageUrl = pokemon.spriteUrl,
-                contentDescription = stringResource(R.string.feature_pokemon_sprite, pokemon.displayName),
-                modifier = Modifier.size(Spacing.xxl * 2 + Spacing.xl),
+                imageUrl = spriteUrl,
+                contentDescription = spriteDescription,
+                modifier = Modifier.size(Spacing.xxl * 2),
             )
         }
         Spacer(modifier = Modifier.width(Spacing.lg))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "#${pokemon.id.value.toString().padStart(3, '0')}",
+                text = "#${id.value.toString().padStart(3, '0')}",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = primaryType.palette().container,
+                fontWeight = FontWeight.Bold,
             )
             Text(
-                text = pokemon.displayName,
+                text = name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
             )
             Spacer(modifier = Modifier.height(Spacing.xs))
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                pokemon.types.take(2).forEach { type ->
-                    InfoChip(text = type.name.lowercase())
-                }
+                types.take(2).forEach { PokemonTypeBadge(type = it) }
             }
         }
-        IconButton(onClick = { onToggleFavorite(pokemon.id) }) {
+        IconButton(onClick = { onToggleFavorite(id) }) {
             Icon(
-                imageVector = if (isFavorite) Icons.Filled.Star else Icons.Outlined.Star,
-                contentDescription = stringResource(
-                    if (isFavorite) {
-                        R.string.feature_pokemon_remove_favorite
-                    } else {
-                        R.string.feature_pokemon_add_favorite
-                    },
-                ),
+                imageVector = if (isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription = favoriteDescription,
                 tint = if (isFavorite) {
-                    MaterialTheme.colorScheme.primary
+                    Color(0xFFF5A623)
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
                 },
             )
         }
