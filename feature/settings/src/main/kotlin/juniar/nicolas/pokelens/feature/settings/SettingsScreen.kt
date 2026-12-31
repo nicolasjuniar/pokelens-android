@@ -22,10 +22,8 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Brightness6
 import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.VpnKey
-import androidx.compose.material3.Button
+import juniar.nicolas.pokelens.core.designsystem.component.SecondaryButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -43,7 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import juniar.nicolas.pokelens.core.common.AppThemeMode
-import juniar.nicolas.pokelens.core.designsystem.component.ImageThumbnail
+import juniar.nicolas.pokelens.core.designsystem.component.AvatarImage
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,6 +50,7 @@ fun SettingsScreen(
     state: SettingsUiState,
     onIntent: (SettingsUiIntent) -> Unit,
     onOpenSheet: (SettingsSheet) -> Unit,
+    onLogoutClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
@@ -101,7 +100,7 @@ fun SettingsScreen(
                         icon = Icons.AutoMirrored.Outlined.ExitToApp,
                         title = stringResource(R.string.feature_settings_logout),
                         tint = MaterialTheme.colorScheme.error,
-                        onClick = { onIntent(SettingsUiIntent.LogoutClicked) },
+                        onClick = onLogoutClick,
                     )
                 }
             }
@@ -120,7 +119,7 @@ private fun ProfileHero(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            containerColor = MaterialTheme.colorScheme.secondaryContainer,
         ),
         shape = MaterialTheme.shapes.large,
     ) {
@@ -131,25 +130,21 @@ private fun ProfileHero(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Box(
-                modifier = Modifier
-                    .size(Spacing.xxl * 4 + Spacing.lg)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .clickable(enabled = user != null) { onOpenSheet(SettingsSheet.PHOTO) },
+                modifier = Modifier.size(Spacing.xxl * 4 + Spacing.lg),
                 contentAlignment = Alignment.Center,
             ) {
-                if (user != null) {
-                    ImageThumbnail(
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.surface)
+                        .clickable(enabled = user != null) { onOpenSheet(SettingsSheet.PHOTO) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AvatarImage(
                         imageUrl = state.profileImageUrl,
                         contentDescription = stringResource(R.string.feature_settings_profile_photo),
                         modifier = Modifier.fillMaxSize(),
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(Spacing.xxl * 2),
                     )
                 }
                 if (user != null) {
@@ -175,30 +170,20 @@ private fun ProfileHero(
                 text = user?.name ?: stringResource(R.string.feature_settings_guest_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
             )
-            if (user != null) {
-                Text(
-                    text = stringResource(R.string.feature_settings_signed_in_as, user.username),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
-                )
-            } else {
+            if (user == null) {
                 Spacer(modifier = Modifier.height(Spacing.sm))
                 Text(
                     text = stringResource(R.string.feature_settings_guest_message),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                    color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f),
                 )
                 Spacer(modifier = Modifier.height(Spacing.md))
-                Button(
+                SecondaryButton(
+                    text = stringResource(R.string.feature_settings_login_button),
                     onClick = { onIntent(SettingsUiIntent.LoginClicked) },
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(Spacing.lg))
-                    Spacer(modifier = Modifier.size(Spacing.sm))
-                    Text(stringResource(R.string.feature_settings_login_button))
-                }
+                )
             }
         }
     }
@@ -209,7 +194,7 @@ private fun SettingsMenuRow(
     icon: ImageVector,
     title: String,
     value: String? = null,
-    tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary,
+    tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.secondary,
     onClick: () -> Unit,
 ) {
     Row(

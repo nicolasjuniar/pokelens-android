@@ -52,6 +52,7 @@ class AuthViewModelTest : StringSpec({
         viewModel.onIntent(LoginUiIntent.Submit)
 
         viewModel.uiEffect.test {
+            awaitItem() shouldBe LoginUiEffect.ShowSuccess
             awaitItem() shouldBe LoginUiEffect.NavigateHome
             cancelAndIgnoreRemainingEvents()
         }
@@ -66,7 +67,12 @@ class AuthViewModelTest : StringSpec({
         viewModel.onIntent(LoginUiIntent.PasswordChanged("wrong"))
         viewModel.onIntent(LoginUiIntent.Submit)
 
-        viewModel.uiState.value.error shouldBe AuthFailure.Validation(AuthError.InvalidCredentials)
+        viewModel.uiEffect.test {
+            awaitItem() shouldBe LoginUiEffect.ShowMessage(
+                AuthFailure.Validation(AuthError.InvalidCredentials),
+            )
+            cancelAndIgnoreRemainingEvents()
+        }
     }
 
     "login emits register navigation effect" {
@@ -88,7 +94,7 @@ class AuthViewModelTest : StringSpec({
         viewModel.onIntent(RegisterUiIntent.ConfirmPasswordChanged("other123"))
         viewModel.onIntent(RegisterUiIntent.Submit)
 
-        viewModel.uiState.value.error shouldBe AuthFailure.Validation(AuthError.PasswordMismatch)
+        viewModel.uiState.value.confirmPasswordError shouldBe AuthError.PasswordMismatch
     }
 
     "register creates account and navigates home" {
@@ -101,6 +107,7 @@ class AuthViewModelTest : StringSpec({
         viewModel.onIntent(RegisterUiIntent.Submit)
 
         viewModel.uiEffect.test {
+            awaitItem() shouldBe RegisterUiEffect.ShowSuccess
             awaitItem() shouldBe RegisterUiEffect.NavigateHome
             cancelAndIgnoreRemainingEvents()
         }

@@ -10,6 +10,13 @@
     <string name="feature_settings_guest_message">Jelajahi Pokemon sebagai tamu. Login untuk menyimpan favorit.</string>
     <string name="feature_settings_login_button">Login</string>
     <string name="feature_settings_logout">Keluar</string>
+    <string name="feature_settings_logout_title">Keluar dari akun?</string>
+    <string name="feature_settings_logout_body">Favorit tetap tersimpan di akun ini dan akan muncul lagi saat kamu login kembali.</string>
+    <string name="feature_settings_logout_confirm">Keluar</string>
+    <string name="feature_settings_logout_cancel">Batal</string>
+    <string name="feature_settings_logged_out">Kamu telah keluar dari akun.</string>
+    <string name="feature_settings_camera_hint">Gunakan kamera depan untuk mengambil foto baru</string>
+    <string name="feature_settings_gallery_hint">Pilih gambar dari galeri</string>
     <string name="feature_settings_signed_in_as">Login sebagai %1$s</string>
     <string name="feature_language_title">Pilih bahasa</string>
     <string name="feature_language_continue">Lanjut</string>

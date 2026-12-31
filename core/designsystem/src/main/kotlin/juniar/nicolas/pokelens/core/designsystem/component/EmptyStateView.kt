@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.Button
+
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -60,7 +60,7 @@ fun EmptyStateView(
         }
         if (actionLabel != null) {
             Spacer(modifier = Modifier.height(Spacing.xl))
-            Button(onClick = onAction) { Text(text = actionLabel) }
+            PrimaryButton(text = actionLabel, onClick = onAction)
         }
     }
 }

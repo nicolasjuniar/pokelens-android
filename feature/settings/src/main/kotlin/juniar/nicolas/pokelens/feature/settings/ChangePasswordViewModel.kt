@@ -28,39 +28,40 @@ class ChangePasswordViewModel @Inject constructor(
     fun onIntent(intent: ChangePasswordUiIntent) {
         when (intent) {
             is ChangePasswordUiIntent.CurrentPasswordChanged -> _uiState.update {
-                it.copy(currentPassword = intent.value, error = null)
+                it.copy(currentPassword = intent.value, currentTouched = true)
             }
             is ChangePasswordUiIntent.NewPasswordChanged -> _uiState.update {
-                it.copy(newPassword = intent.value, error = null)
+                it.copy(newPassword = intent.value, newTouched = true)
             }
             is ChangePasswordUiIntent.ConfirmPasswordChanged -> _uiState.update {
-                it.copy(confirmPassword = intent.value, error = null)
+                it.copy(confirmPassword = intent.value, confirmTouched = true)
             }
             ChangePasswordUiIntent.Submit -> submit()
-            ChangePasswordUiIntent.Done -> emitEffect(ChangePasswordUiEffect.NavigateBack)
+            ChangePasswordUiIntent.Done -> Unit
         }
     }
 
     private fun submit() {
-        val state = _uiState.value
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        val state = _uiState.value.copy(
+            currentTouched = true,
+            newTouched = true,
+            confirmTouched = true,
+        )
+        _uiState.update { state }
+        if (!state.canSubmit) return
+        _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             when (val result = changePasswordUseCase(
                 state.currentPassword,
                 state.newPassword,
                 state.confirmPassword,
             )) {
-                is AuthResult.Success -> _uiState.update {
-                    it.copy(isLoading = false, success = true)
-                }
-                is AuthResult.Failure -> _uiState.update {
-                    it.copy(isLoading = false, error = result.error)
+                is AuthResult.Success -> _uiEffect.send(ChangePasswordUiEffect.Success)
+                is AuthResult.Failure -> {
+                    _uiState.update { it.copy(isLoading = false) }
+                    _uiEffect.send(ChangePasswordUiEffect.ShowMessage(result.error))
                 }
             }
         }
-    }
-
-    private fun emitEffect(effect: ChangePasswordUiEffect) {
-        viewModelScope.launch { _uiEffect.send(effect) }
     }
 }

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CatchingPokemon
-import androidx.compose.material3.Button
+import juniar.nicolas.pokelens.core.designsystem.component.PrimaryButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -81,13 +81,10 @@ fun LanguageSelectionScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(Spacing.md))
-                Button(
+                PrimaryButton(
+                    text = stringResource(R.string.feature_language_continue),
                     onClick = { onIntent(LanguageSelectionUiIntent.ConfirmClicked) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(text = stringResource(R.string.feature_language_continue))
-                }
+                )
             }
         }
     }

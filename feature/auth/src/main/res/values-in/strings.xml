@@ -13,6 +13,7 @@
     <string name="feature_auth_go_to_login">Sudah punya akun? Login</string>
     <string name="feature_auth_error_empty_name">Nama wajib diisi.</string>
     <string name="feature_auth_error_empty_username">Username wajib diisi.</string>
+    <string name="feature_auth_error_empty_password">Password wajib diisi.</string>
     <string name="feature_auth_error_password_short">Password minimal %1$d karakter.</string>
     <string name="feature_auth_error_password_mismatch">Password tidak cocok.</string>
     <string name="feature_auth_error_username_taken">Username sudah digunakan.</string>
@@ -22,4 +23,6 @@
     <string name="feature_auth_show_password">Tampilkan</string>
     <string name="feature_auth_hide_password">Sembunyikan</string>
     <string name="feature_auth_back">Kembali</string>
+    <string name="feature_auth_login_success">Selamat datang kembali!</string>
+    <string name="feature_auth_register_success">Akun berhasil dibuat.</string>
 </resources>

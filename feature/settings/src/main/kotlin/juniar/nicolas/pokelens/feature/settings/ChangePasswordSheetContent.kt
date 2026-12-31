@@ -10,14 +10,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,8 +32,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import juniar.nicolas.pokelens.core.designsystem.component.LoadingIndicator
+import juniar.nicolas.pokelens.core.designsystem.component.PrimaryButton
 import juniar.nicolas.pokelens.core.designsystem.theme.Spacing
+import juniar.nicolas.pokelens.core.domain.auth.AuthError
 import juniar.nicolas.pokelens.feature.auth.R as authR
 import juniar.nicolas.pokelens.feature.auth.userMessage
 
@@ -57,69 +59,45 @@ fun ChangePasswordSheetContent(
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
         )
-        if (state.success) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.md),
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.CheckCircle,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(Spacing.xxl * 2),
-                )
-                Text(
-                    text = stringResource(R.string.feature_settings_password_changed),
-                    style = MaterialTheme.typography.bodyLarge,
-                )
-                Button(onClick = { onIntent(ChangePasswordUiIntent.Done) }) {
-                    Text(stringResource(R.string.feature_language_continue))
-                }
-            }
-        } else {
-            PasswordField(
-                value = state.currentPassword,
-                label = stringResource(R.string.feature_settings_current_password),
-                visible = visible,
-                onVisibleChange = { visible = it },
-                onChange = { onIntent(ChangePasswordUiIntent.CurrentPasswordChanged(it)) },
-            )
-            PasswordField(
-                value = state.newPassword,
-                label = stringResource(R.string.feature_settings_new_password),
-                visible = visible,
-                onVisibleChange = { visible = it },
-                onChange = { onIntent(ChangePasswordUiIntent.NewPasswordChanged(it)) },
-            )
-            PasswordField(
-                value = state.confirmPassword,
-                label = stringResource(R.string.feature_settings_confirm_new_password),
-                visible = visible,
-                onVisibleChange = { visible = it },
-                imeAction = ImeAction.Done,
-                keyboardActions = KeyboardActions(onDone = { onIntent(ChangePasswordUiIntent.Submit) }),
-                onChange = { onIntent(ChangePasswordUiIntent.ConfirmPasswordChanged(it)) },
-            )
-            val error = state.error
-            if (error != null) {
-                Text(
-                    text = error.userMessage(),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            Spacer(modifier = Modifier.height(Spacing.sm))
+        PasswordField(
+            value = state.currentPassword,
+            label = stringResource(R.string.feature_settings_current_password),
+            visible = visible,
+            onVisibleChange = { visible = it },
+            error = state.currentError,
+            onChange = { onIntent(ChangePasswordUiIntent.CurrentPasswordChanged(it)) },
+        )
+        PasswordField(
+            value = state.newPassword,
+            label = stringResource(R.string.feature_settings_new_password),
+            visible = visible,
+            onVisibleChange = { visible = it },
+            error = state.newError,
+            onChange = { onIntent(ChangePasswordUiIntent.NewPasswordChanged(it)) },
+        )
+        PasswordField(
+            value = state.confirmPassword,
+            label = stringResource(R.string.feature_settings_confirm_new_password),
+            visible = visible,
+            onVisibleChange = { visible = it },
+            error = state.confirmError,
+            imeAction = ImeAction.Done,
+            keyboardActions = KeyboardActions(onDone = { onIntent(ChangePasswordUiIntent.Submit) }),
+            onChange = { onIntent(ChangePasswordUiIntent.ConfirmPasswordChanged(it)) },
+        )
+        Spacer(modifier = Modifier.height(Spacing.sm))
+        PrimaryButton(
+            text = stringResource(R.string.feature_settings_change_password),
+            onClick = { onIntent(ChangePasswordUiIntent.Submit) },
+            enabled = state.canSubmit,
+        ) {
             if (state.isLoading) {
-                LoadingIndicator()
+                CircularProgressIndicator(
+                    modifier = Modifier.size(Spacing.xl),
+                    color = MaterialTheme.colorScheme.onPrimary,
+                )
             } else {
-                Button(
-                    onClick = { onIntent(ChangePasswordUiIntent.Submit) },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                ) {
-                    Text(stringResource(R.string.feature_settings_change_password))
-                }
+                Text(stringResource(R.string.feature_settings_change_password))
             }
         }
     }
@@ -131,6 +109,7 @@ private fun PasswordField(
     label: String,
     visible: Boolean,
     onVisibleChange: (Boolean) -> Unit,
+    error: AuthError?,
     onChange: (String) -> Unit,
     imeAction: ImeAction = ImeAction.Next,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
@@ -142,15 +121,21 @@ private fun PasswordField(
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.small,
+        isError = error != null,
+        supportingText = if (error != null) {
+            { Text(text = error.userMessage(), color = MaterialTheme.colorScheme.error) }
+        } else {
+            null
+        },
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = {
-            TextButton(onClick = { onVisibleChange(!visible) }) {
-                Text(
-                    text = stringResource(
+            IconButton(onClick = { onVisibleChange(!visible) }) {
+                Icon(
+                    imageVector = if (visible) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = stringResource(
                         if (visible) authR.string.feature_auth_hide_password
                         else authR.string.feature_auth_show_password,
                     ),
-                    style = MaterialTheme.typography.labelMedium,
                 )
             }
         },

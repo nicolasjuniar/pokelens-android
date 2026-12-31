@@ -9,9 +9,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -65,6 +69,16 @@ sealed interface PokeLensDestination : NavKey {
 fun PokeLensApp() {
     val appViewModel: AppViewModel = hiltViewModel()
     val themeMode by appViewModel.themeMode.collectAsStateWithLifecycle()
+    val message by appViewModel.message.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(message) {
+        val text = message
+        if (text != null) {
+            snackbarHostState.showSnackbar(text)
+            appViewModel.messageShown()
+        }
+    }
 
     PokeLensTheme(themeMode = themeMode) {
         val backStack = rememberNavBackStack(PokeLensDestination.Splash)
@@ -76,6 +90,7 @@ fun PokeLensApp() {
         }
 
         Scaffold(
+            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
                 if (
                     currentDestination is PokeLensDestination.PokemonList ||
@@ -128,12 +143,15 @@ fun PokeLensApp() {
                                 onNavigateHome = { replaceWith(PokeLensDestination.PokemonList) },
                                 onNavigateRegister = { replaceWith(PokeLensDestination.Register) },
                                 onNavigateBack = { backStack.removeLastOrNull() },
+                                onMessage = appViewModel::showMessage,
                             )
                         }
                         is PokeLensDestination.Register -> NavEntry(key) {
                             RegisterRoute(
                                 onNavigateHome = { replaceWith(PokeLensDestination.PokemonList) },
                                 onNavigateLogin = { replaceWith(PokeLensDestination.Login) },
+                                onNavigateBack = { backStack.removeLastOrNull() },
+                                onMessage = appViewModel::showMessage,
                             )
                         }
                         is PokeLensDestination.PokemonList -> NavEntry(key) {
@@ -155,6 +173,7 @@ fun PokeLensApp() {
                         is PokeLensDestination.Settings -> NavEntry(key) {
                             SettingsRoute(
                                 onNavigateLogin = { backStack.add(PokeLensDestination.Login) },
+                                onMessage = appViewModel::showMessage,
                             )
                         }
                         is PokeLensDestination.PokemonDetail -> NavEntry(key) {

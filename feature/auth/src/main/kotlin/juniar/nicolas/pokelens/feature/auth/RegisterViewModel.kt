@@ -3,7 +3,6 @@ package juniar.nicolas.pokelens.feature.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import juniar.nicolas.pokelens.core.domain.auth.AuthFailure
 import juniar.nicolas.pokelens.core.domain.auth.AuthResult
 import juniar.nicolas.pokelens.core.domain.usecase.RegisterUseCase
 import kotlinx.coroutines.channels.Channel
@@ -29,16 +28,16 @@ class RegisterViewModel @Inject constructor(
     fun onIntent(intent: RegisterUiIntent) {
         when (intent) {
             is RegisterUiIntent.NameChanged -> _uiState.update {
-                it.copy(name = intent.value, error = null)
+                it.copy(name = intent.value, nameTouched = true)
             }
             is RegisterUiIntent.UsernameChanged -> _uiState.update {
-                it.copy(username = intent.value, error = null)
+                it.copy(username = intent.value, usernameTouched = true)
             }
             is RegisterUiIntent.PasswordChanged -> _uiState.update {
-                it.copy(password = intent.value, error = null)
+                it.copy(password = intent.value, passwordTouched = true)
             }
             is RegisterUiIntent.ConfirmPasswordChanged -> _uiState.update {
-                it.copy(confirmPassword = intent.value, error = null)
+                it.copy(confirmPassword = intent.value, confirmTouched = true)
             }
             RegisterUiIntent.Submit -> submit()
             RegisterUiIntent.LoginClicked -> emitEffect(RegisterUiEffect.NavigateLogin)
@@ -46,8 +45,15 @@ class RegisterViewModel @Inject constructor(
     }
 
     private fun submit() {
-        val state = _uiState.value
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        val state = _uiState.value.copy(
+            nameTouched = true,
+            usernameTouched = true,
+            passwordTouched = true,
+            confirmTouched = true,
+        )
+        _uiState.update { state }
+        if (!state.canSubmit) return
+        _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             when (val result = registerUseCase(
                 state.name,
@@ -55,9 +61,13 @@ class RegisterViewModel @Inject constructor(
                 state.password,
                 state.confirmPassword,
             )) {
-                is AuthResult.Success -> emitEffect(RegisterUiEffect.NavigateHome)
-                is AuthResult.Failure -> _uiState.update {
-                    it.copy(isLoading = false, error = result.error)
+                is AuthResult.Success -> {
+                    emitEffect(RegisterUiEffect.ShowSuccess)
+                    emitEffect(RegisterUiEffect.NavigateHome)
+                }
+                is AuthResult.Failure -> {
+                    _uiState.update { it.copy(isLoading = false) }
+                    emitEffect(RegisterUiEffect.ShowMessage(result.error))
                 }
             }
         }

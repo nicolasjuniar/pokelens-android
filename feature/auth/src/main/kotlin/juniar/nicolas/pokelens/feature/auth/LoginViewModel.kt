@@ -29,10 +29,10 @@ class LoginViewModel @Inject constructor(
     fun onIntent(intent: LoginUiIntent) {
         when (intent) {
             is LoginUiIntent.UsernameChanged -> _uiState.update {
-                it.copy(username = intent.value, error = null)
+                it.copy(username = intent.value, usernameTouched = true)
             }
             is LoginUiIntent.PasswordChanged -> _uiState.update {
-                it.copy(password = intent.value, error = null)
+                it.copy(password = intent.value, passwordTouched = true)
             }
             LoginUiIntent.Submit -> submit()
             LoginUiIntent.RegisterClicked -> emitEffect(LoginUiEffect.NavigateRegister)
@@ -40,13 +40,24 @@ class LoginViewModel @Inject constructor(
     }
 
     private fun submit() {
-        val state = _uiState.value
-        _uiState.update { it.copy(isLoading = true, error = null) }
+        val state = _uiState.value.copy(usernameTouched = true, passwordTouched = true)
+        _uiState.update { state }
+        if (!state.canSubmit) return
+        _uiState.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             when (val result = loginUseCase(state.username, state.password)) {
-                is AuthResult.Success -> emitEffect(LoginUiEffect.NavigateHome)
-                is AuthResult.Failure -> _uiState.update {
-                    it.copy(isLoading = false, error = result.error)
+                is AuthResult.Success -> {
+                    emitEffect(LoginUiEffect.ShowSuccess)
+                    emitEffect(LoginUiEffect.NavigateHome)
+                }
+                is AuthResult.Failure -> {
+                    _uiState.update { it.copy(isLoading = false) }
+                    when (result.error) {
+                        is AuthFailure.Validation -> {
+                            emitEffect(LoginUiEffect.ShowMessage(result.error))
+                        }
+                        is AuthFailure.Data -> emitEffect(LoginUiEffect.ShowMessage(result.error))
+                    }
                 }
             }
         }

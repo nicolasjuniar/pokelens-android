@@ -13,6 +13,7 @@
     <string name="feature_auth_go_to_login">Have an account? Login</string>
     <string name="feature_auth_error_empty_name">Name is required.</string>
     <string name="feature_auth_error_empty_username">Username is required.</string>
+    <string name="feature_auth_error_empty_password">Password is required.</string>
     <string name="feature_auth_error_password_short">Password must be at least %1$d characters.</string>
     <string name="feature_auth_error_password_mismatch">Passwords do not match.</string>
     <string name="feature_auth_error_username_taken">Username is already taken.</string>
@@ -22,4 +23,6 @@
     <string name="feature_auth_show_password">Show</string>
     <string name="feature_auth_hide_password">Hide</string>
     <string name="feature_auth_back">Back</string>
+    <string name="feature_auth_login_success">Welcome back!</string>
+    <string name="feature_auth_register_success">Account created successfully.</string>
 </resources>

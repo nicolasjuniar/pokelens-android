@@ -57,8 +57,16 @@ class AndroidLocaleController @Inject constructor(
         return tag
     }
 
+    /** Seeds the applied tag on cold start so re-applying the same locale is skipped. */
+    fun seedFromStorage() {
+        if (cachedTag == null) {
+            cachedTag = runBlocking { settingsRepository.observeLanguageTag().first() }
+        }
+    }
+
+    /** Idempotent: MainActivity is the single caller, so changing language recreates Activity once. */
     override fun apply(tag: String) {
-        if (cachedTag == tag && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (cachedTag == tag) return
         cachedTag = tag
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val localeManager = context.getSystemService(LocaleManager::class.java)

@@ -89,7 +89,7 @@ Status is updated as each feature is completed and verified.
 - [x] `:feature:pokemonlist` — reference feature: Contract, ViewModel, Route, Screen, Kotest tests
 - [x] Favorites tab + bottom navigation (`Pokemon` / `Favorites`) in Single Activity
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
-- [x] Kover aggregation + coverage gate (≥25%; measured 93.3% — 714/765, 0% classes = 0)
+- [x] Kover aggregation + coverage gate (≥25%; measured 93.5% — 760/813, 0% classes = 0)
 - [x] `:core:designsystem` — `PokeLensTheme` (system/light/dark), semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`InfoChip`/`LoadingIndicator`/`RetryMessage`/`EmptyStateView`, `DataErrorUi`
 - [x] UI/UX redesign (no feature changes): official type colors + `:core:shared`, compact cards & pull-to-refresh list, type-tinted hero detail + stat bars, Settings profile hero + grouped menu rows + `ModalBottomSheet` (language/theme/password/photo), branded Login/Register with leading icons & back arrow, favorites scoped per user (logout clears visibility), material-icons-extended
 - [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests

@@ -9,7 +9,6 @@ import juniar.nicolas.pokelens.core.domain.auth.AuthResult
 import juniar.nicolas.pokelens.core.domain.profile.ProfileImageStorage
 import juniar.nicolas.pokelens.core.domain.repository.AuthRepository
 import juniar.nicolas.pokelens.core.domain.repository.SettingsRepository
-import juniar.nicolas.pokelens.core.domain.settings.LocaleController
 import juniar.nicolas.pokelens.core.domain.usecase.LogoutUseCase
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +25,6 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val authRepository: AuthRepository,
     private val profileImageStorage: ProfileImageStorage,
-    private val localeController: LocaleController,
     private val logoutUseCase: LogoutUseCase,
 ) : ViewModel() {
 
@@ -102,7 +100,6 @@ class SettingsViewModel @Inject constructor(
     }
 
     private fun selectLanguage(language: AppLanguage) {
-        localeController.apply(language.tag)
         viewModelScope.launch {
             settingsRepository.setLanguageTag(language.tag)
         }
