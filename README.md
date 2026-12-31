@@ -14,12 +14,13 @@ Every line of production code in this repository is produced by an AI coding age
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | Single source of truth: module boundaries, MVI/UDF, SOLID, locked decisions, API pitfalls, workflow |
 | **AGENTS.md / CLAUDE.md** | Project-specific contract (package, SDK/toolchain, locked decisions, module map, verification); `CLAUDE.md` is a symlink so Claude Code and other tools share it |
-| **Generic skills (5, portable)** | Canonical sources in `skills/` following the [Agent Skills](https://agentskills.io) open standard; symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `~/.agents/skills`, `~/.config/opencode/skills` for cross-tool access: |
+| **Generic skills (6, portable)** | Canonical sources in `skills/` following the [Agent Skills](https://agentskills.io) open standard; symlinked into `.agents/skills`, `.claude/skills`, `.opencode/skills`, `~/.agents/skills`, `~/.config/opencode/skills` for cross-tool access: |
 | ↳ [`agentic-conventions`](skills/agentic-conventions/SKILL.md) | Router loaded on every request; `references/feature-template.md`, delegates to the smallest relevant skill |
 | ↳ [`design-system`](skills/design-system/SKILL.md) | Generic Atomic Design / Design System, `references/atomic-design.md` |
 | ↳ [`android-testing`](skills/android-testing/SKILL.md) | Kotest / Turbine / Kover, `references/unit-test-recipes.md`, 0% audit & coverage gate |
 | ↳ [`agentic-maintenance`](skills/agentic-maintenance/SKILL.md) | README / skill / agent updates, `references/readme-maintenance.md` |
 | ↳ [`kdoc-documentation`](skills/kdoc-documentation/SKILL.md) | Concise KDoc on non-obvious code (`references/kdoc-guide.md`); document WHY, skip self-explanatory code |
+| ↳ [`compose-previews`](skills/compose-previews/SKILL.md) | Mandatory `@PreviewLightDark` on stateless screens/components (`references/preview-recipes.md`), never on Route |
 | **Generic subagents (3, portable)** | Canonical sources in `agents/`, symlinked into `.claude/agents`, `.opencode/agents`, `~/.config/opencode/agents`: [`contract-maintainer`](agents/contract-maintainer.md) (contract & templates), [`design-system-auditor`](agents/design-system-auditor.md) (UI boundaries & tokens), [`readme-maintainer`](agents/readme-maintainer.md) (README sync) |
 | `gradle/libs.versions.toml` | One place for every dependency & SDK version |
 | `build-logic/convention/` | Convention plugins that apply the same Gradle configuration to every module |
@@ -91,7 +92,8 @@ Status is updated as each feature is completed and verified.
 - [x] Navigation 3 `NavDisplay` + typed routes + detail placeholder
 - [x] Kover aggregation + coverage gate (≥25%; measured 93.5% — 760/813, 0% classes = 0)
 - [x] `:core:designsystem` — `PokeLensTheme` (system/light/dark), semantic color/typography/spacing/shape tokens, generic `ImageThumbnail`/`InfoChip`/`LoadingIndicator`/`RetryMessage`/`EmptyStateView`, `DataErrorUi`
-- [x] UI/UX redesign (no feature changes): official type colors + `:core:shared`, compact cards & pull-to-refresh list, type-tinted hero detail + stat bars, Settings profile hero + grouped menu rows + `ModalBottomSheet` (language/theme/password/photo), branded Login/Register with leading icons & back arrow, favorites scoped per user (logout clears visibility), material-icons-extended
+- [x] UI/UX redesign (no feature changes): official type colors + `:core:shared`, compact cards & pull-to-refresh list, type-tinted hero detail + stat bars, Settings profile hero + grouped menu rows + `ModalBottomSheet` (language/theme/password/photo/logout), branded Login/Register with leading icons & toolbar back, live validation rules, global success/error snackbars, favorites scoped per user, material-icons-extended
+- [x] `compose-previews` skill + 23 `@PreviewLightDark` across all screens and DS/shared components
 - [x] `:feature:pokemondetail` — PokeAPI detail (sprite, height/weight, types, abilities, base stats, favorite toggle), mirrors reference feature + Kotest tests
 
 - [x] `:feature:auth` — Splash first-run language gate, Login (username/password + guest), Register (name/username/password/confirm), lazy login gate on favorites & change password, PBKDF2 hashing + DataStore session + Room migration 1→2, Kotest tests

@@ -5,6 +5,7 @@
     { "action": "skill", "resource": "design-system", "effect": "allow" },
     { "action": "skill", "resource": "android-testing", "effect": "allow" },
     { "action": "skill", "resource": "agentic-maintenance", "effect": "allow" },
-    { "action": "skill", "resource": "kdoc-documentation", "effect": "allow" }
+    { "action": "skill", "resource": "kdoc-documentation", "effect": "allow" },
+    { "action": "skill", "resource": "compose-previews", "effect": "allow" }
   ]
 }
